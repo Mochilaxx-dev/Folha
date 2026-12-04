@@ -448,8 +448,16 @@ async function baixarAssinado(c) {
     });
     const pdf = await PDFLib.PDFDocument.load(bytes.slice(0));
     const fonte = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
-    const imagem = await pdf.embedPng(await imagemComoPng(a.imagem_assinatura));
-    const proporcao = imagem.width / imagem.height;
+    // Se a assinatura não tiver imagem válida (ex.: assinatura gravada sem desenho), segue só com o texto
+    let imagem = null;
+    if (a.imagem_assinatura) {
+      try {
+        imagem = await pdf.embedPng(await imagemComoPng(a.imagem_assinatura));
+      } catch (e) {
+        console.warn('Assinatura sem imagem válida:', e);
+      }
+    }
+    const proporcao = imagem ? imagem.width / imagem.height : 3;
     const altura = Math.min(40, 170 / proporcao);
     const largura = altura * proporcao;
     const dataAssinatura = new Date(a.assinado_em).toLocaleDateString('pt-BR');
@@ -457,7 +465,11 @@ async function baixarAssinado(c) {
     if (campo) {
       // Assinatura logo acima da linha, e data no campo DATA
       const pagina = pdf.getPage(campo.pagina);
-      pagina.drawImage(imagem, { x: campo.assinatura.x + 5, y: campo.assinatura.y + 6, width: largura, height: altura });
+      if (imagem) {
+        pagina.drawImage(imagem, { x: campo.assinatura.x + 5, y: campo.assinatura.y + 6, width: largura, height: altura });
+      } else {
+        pagina.drawText(a.nome_digitado, { x: campo.assinatura.x + 5, y: campo.assinatura.y + 10, size: 10, font: fonte });
+      }
       if (campo.data) {
         pagina.drawText(dataAssinatura, { x: campo.data.x - 6, y: campo.data.y + 10, size: 9, font: fonte });
       }
@@ -465,10 +477,11 @@ async function baixarAssinado(c) {
       // Não achou o rótulo: coloca no canto inferior direito da última página e avisa
       const pagina = pdf.getPage(pdf.getPageCount() - 1);
       const { width } = pagina.getSize();
-      pagina.drawImage(imagem, { x: width - 50 - largura, y: 70, width: largura, height: altura });
+      if (imagem) pagina.drawImage(imagem, { x: width - 50 - largura, y: 70, width: largura, height: altura });
       pagina.drawText(`Assinado eletronicamente por ${a.nome_digitado} em ${dataAssinatura}`, { x: 40, y: 56, size: 8, font: fonte });
       toast('Não encontrei o campo "ASSINATURA DO FUNCIONÁRIO" neste PDF. Coloquei a assinatura no canto inferior.');
     }
+    if (!imagem) toast('Esta assinatura não tem desenho salvo. O PDF saiu só com o nome e a data.');
 
     const out = await pdf.save();
     salvarNoPc(new Blob([out], { type: 'application/pdf' }),
