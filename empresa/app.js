@@ -126,6 +126,12 @@ async function telaPainel() {
     <section class="card">
       <h2>Contracheques e assinaturas</h2>
       <div id="lista-cc"></div>
+    </section>
+
+    <section class="card">
+      <h2>Anular assinatura</h2>
+      <p><small>Use só quando a assinatura estiver errada. A anulação exige um motivo e fica registrada no histórico.</small></p>
+      <div id="lista-anular"></div>
     </section>`;
 
   $('#novo-func').onsubmit = adicionarFuncionario;
@@ -233,6 +239,17 @@ async function carregarContracheques() {
         </div>
       </div>`;
   }).join('') || '<p>Nenhum contracheque enviado ainda.</p>';
+
+  // Lista das assinaturas que podem ser anuladas
+  const assinados = data.filter((c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas));
+  $('#lista-anular').innerHTML = assinados.map((c) => `
+    <div class="item">
+      <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
+      <button class="ghost" data-anular="${c.id}">Anular assinatura</button>
+    </div>`).join('') || '<p>Nenhuma assinatura para anular.</p>';
+  document.querySelectorAll('[data-anular]').forEach((b) => {
+    b.onclick = () => anularAssinatura(b.dataset.anular);
+  });
 
   document.querySelectorAll('[data-pdf]').forEach((b) => {
     b.onclick = () => baixarPdf(data[+b.dataset.pdf]);
@@ -489,6 +506,20 @@ async function baixarAssinado(c) {
     console.error('Erro ao gerar PDF assinado:', err);
     toast('Não consegui gerar o PDF assinado: ' + (err?.message || err?.name || 'veja o console (F12)'));
   }
+}
+
+// ---------- ANULAR ASSINATURA ----------
+
+async function anularAssinatura(contrachequeId) {
+  const motivo = window.prompt('Motivo da anulação (obrigatório). Ex.: assinatura feita por engano ou com desenho errado:');
+  if (motivo === null) return;
+  if (motivo.trim().length < 5) return toast('Informe um motivo com pelo menos 5 letras');
+  if (!window.confirm('Anular esta assinatura? O funcionário poderá assinar o contracheque de novo.')) return;
+
+  const { error } = await sb.rpc('anular_assinatura', { p_contracheque: contrachequeId, p_motivo: motivo.trim() });
+  if (error) return toast(error.message);
+  toast('Assinatura anulada. O funcionário pode assinar de novo.');
+  carregarContracheques();
 }
 
 init();
