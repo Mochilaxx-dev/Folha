@@ -245,7 +245,13 @@ const normalizaCabecalho = (t) => String(t ?? '')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 
 // Aceita variações de nome de coluna (ex.: "Matrícula", "Função", "Cargo")
-const MAPA_COLUNAS = { nome: 'nome', cpf: 'cpf', matricula: 'matricula', funcao: 'funcao', cargo: 'funcao' };
+// Também aceita os nomes das colunas do sistema de folha (ex.: "Nome do Funcionário", "Funcionário" = código)
+const MAPA_COLUNAS = {
+  nome: 'nome', nomedofuncionario: 'nome',
+  cpf: 'cpf',
+  matricula: 'matricula', funcionario: 'matricula',
+  funcao: 'funcao', cargo: 'funcao', departamento: 'funcao',
+};
 
 // Excel costuma apagar zeros à esquerda do CPF (ex.: 01234567890 vira 1234567890)
 function corrigirCpf(v) {
@@ -286,13 +292,14 @@ async function lerPlanilha(e) {
       }
       const cpf = corrigirCpf(campos.cpf);
       let status = 'ok';
-      if (!campos.nome) status = 'Sem nome';
+      if (/^total/i.test(campos.nome ?? '')) status = 'ignorar';   // linha de totais do sistema de folha
+      else if (!campos.nome) status = 'Sem nome';
       else if (!cpfValido(cpf)) status = 'CPF inválido';
       else if (jaCadastrados.has(cpf)) status = 'Já cadastrado';
       else if (vistos.has(cpf)) status = 'CPF repetido na planilha';
       vistos.add(cpf);
       return { linha: i + 2, nome: campos.nome, cpf, matricula: campos.matricula || null, funcao: campos.funcao || null, status };
-    });
+    }).filter((r) => r.status !== 'ignorar');
     mostrarPrevia();
   } catch (err) {
     toast('Não consegui ler a planilha: ' + err.message);
