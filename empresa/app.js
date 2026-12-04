@@ -217,7 +217,7 @@ async function carregarContracheques() {
   if (error) return toast(error.message);
 
   $('#lista-cc').innerHTML = data.map((c, i) => {
-    const a = c.assinaturas?.[0];
+    const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
     const status = a
       ? `✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}`
       : '⏳ Aguardando assinatura';
@@ -415,7 +415,7 @@ async function acharCampoAssinatura(bytes) {
 }
 
 async function baixarAssinado(c) {
-  const a = c.assinaturas?.[0];
+  const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
   if (!a) return toast('Este contracheque ainda não foi assinado');
   try {
     const { data: s, error } = await sb.storage.from('contracheques').createSignedUrl(c.arquivo_path, 120);

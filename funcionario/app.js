@@ -139,7 +139,7 @@ async function telaFolha() {
   if (error) return toast(error.message);
 
   $('#lista').innerHTML = data.map((c, i) => {
-    const a = c.assinaturas?.[0];
+    const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
     return `
       <div class="item">
         <b>Competência ${h(c.competencia)}</b>
@@ -158,7 +158,7 @@ async function abrirContracheque(c) {
     .createSignedUrl(c.arquivo_path, 600);
   if (error) return toast(error.message);
 
-  const a = c.assinaturas?.[0];
+  const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
   $('#app').innerHTML = `
     <button id="voltar" class="ghost">← Voltar</button>
     <section class="card">
