@@ -234,7 +234,8 @@ async function assinar(e, c) {
   const nome = new FormData(e.target).get('nome').trim();
   const usarSalva = !!e.target.usar_salva?.checked && !!funcionario.assinatura_salva;
   if (!usarSalva && !assinaturaDesenhada) return toast('Desenhe sua assinatura ou use a assinatura salva');
-  const btn = e.target.querySelector('button');
+  // Pega o botão de ASSINAR (não o "Limpar assinatura", que também é um botão)
+  const btn = e.target.querySelector('button:not([type="button"])');
   btn.disabled = true;
   btn.textContent = 'Assinando...';
 
@@ -260,6 +261,11 @@ async function assinar(e, c) {
     toast('Contracheque assinado!');
     telaFolha();
   } catch (err) {
+    // Assinatura já gravada (ex.: clique duplo): mostra a folha atualizada
+    if (err.code === '23505') {
+      toast('Este contracheque já foi assinado');
+      return telaFolha();
+    }
     toast(err.message);
     btn.disabled = false;
     btn.textContent = 'Assinar contracheque';
