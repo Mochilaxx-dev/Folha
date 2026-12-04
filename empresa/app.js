@@ -100,6 +100,7 @@ async function telaPainel() {
         <button class="menu-item" data-aba="contracheques"><span>✍️</span>Contracheques</button>
         <button class="menu-item" data-aba="assinaturas"><span>✅</span>Assinaturas</button>
         <button class="menu-item" data-aba="ponto"><span>🕒</span>Ponto</button>
+        <button class="menu-item" data-aba="ficha"><span>👤</span>Ficha</button>
       </nav>
 
       <div class="conteudo">
@@ -148,6 +149,14 @@ async function telaPainel() {
           </section>
         </div>
 
+        <div id="aba-ficha" class="hidden">
+          <section class="card">
+            <h2>Ficha do funcionário</h2>
+            <select id="ficha-func"></select>
+          </section>
+          <div id="ficha-detalhe"></div>
+        </div>
+
         <div id="aba-ponto" class="hidden">
           <section class="card">
             <h2>Folha de ponto</h2>
@@ -186,6 +195,7 @@ async function telaPainel() {
   $('#upload').onsubmit = enviarContracheque;
   $('#form-ponto').onsubmit = gerarPontoPdf;
   $('#ponto-func').onchange = preencherPonto;
+  $('#ficha-func').onchange = renderFicha;
   preencherPonto();
   await carregarFuncionarios();
   await carregarContracheques();
@@ -212,6 +222,9 @@ async function carregarFuncionarios() {
     `<option value="${f.id}">${h(f.nome)}</option>`).join('');
   $('#ponto-func').innerHTML = '<option value="">Todos os funcionários</option>' + data.map((f) =>
     `<option value="${f.id}">${h(f.nome)}</option>`).join('');
+  $('#ficha-func').innerHTML = data.map((f) =>
+    `<option value="${f.id}">${h(f.nome)}</option>`).join('');
+  renderFicha();
   preencherPonto();
 }
 
@@ -282,12 +295,16 @@ async function enviarContracheque(e) {
   carregarContracheques();
 }
 
+let contrachequesCache = [];
+
 async function carregarContracheques() {
   const { data, error } = await sb.from('contracheques')
-    .select('id, competencia, arquivo_path, sha256, funcionario:funcionarios(nome), assinaturas(assinado_em, nome_digitado, imagem_assinatura)')
+    .select('id, competencia, arquivo_path, sha256, funcionario_id, funcionario:funcionarios(nome), assinaturas(assinado_em, nome_digitado, imagem_assinatura)')
     .eq('empresa_id', empresa.id)
     .order('competencia', { ascending: false });
   if (error) return toast(error.message);
+  contrachequesCache = data;
+  renderFicha();
 
   // Com assinatura única por contracheque, o Supabase devolve objeto ou lista, então aceito os dois
   const assinaturaDe = (c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
@@ -653,4 +670,35 @@ async function gerarPontoPdf(e) {
   } catch (err) {
     toast('Não foi possível gerar a folha: ' + err.message);
   }
+}
+
+// ---------- FICHA DO FUNCIONÁRIO (somente leitura) ----------
+
+function renderFicha() {
+  const sel = $('#ficha-func');
+  if (!sel || !sel.value) { $('#ficha-detalhe').innerHTML = ''; return; }
+  const f = funcionarios.find((x) => x.id === sel.value);
+  if (!f) return;
+  const ccs = contrachequesCache.filter((c) => c.funcionario_id === f.id);
+  const assinaturaDe = (c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
+  const linhasCc = ccs.length ? ccs.map((c) => {
+    const a = assinaturaDe(c);
+    return `<li><b>${h(c.competencia)}</b>
+      <small>${a ? `✅ Assinado em ${dt(a.assinado_em)}` : '⏳ Aguardando assinatura'}</small></li>`;
+  }).join('') : '<li>Nenhum contracheque enviado.</li>';
+
+  $('#ficha-detalhe').innerHTML = `
+    <section class="card">
+      <h2>${h(f.nome)}</h2>
+      <div class="ficha-grade">
+        <div><small>CPF</small><b>${h(f.cpf || '—')}</b></div>
+        <div><small>Matrícula</small><b>${h(f.matricula || '—')}</b></div>
+        <div><small>Função / cargo</small><b>${h(f.funcao || 'Não cadastrada')}</b></div>
+        <div><small>Acesso ao app</small><b>${f.auth_user_id ? '✅ Ativo' : '⏳ Ainda não entrou'}</b></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Contracheques (${ccs.length})</h2>
+      <ul class="lista">${linhasCc}</ul>
+    </section>`;
 }
