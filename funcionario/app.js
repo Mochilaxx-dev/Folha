@@ -166,7 +166,8 @@ async function abrirContracheque(c) {
       <iframe class="pdf" src="${s.signedUrl}"></iframe>
       <p><a href="${s.signedUrl}" target="_blank">Abrir PDF em tela cheia</a></p>
       ${a
-        ? `<p class="ok">✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}</p>`
+        ? `<p class="ok">✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}</p>
+           <button class="ghost" id="cancelar-assinatura">Cancelar minha assinatura</button>`
         : `<form id="form-assinar">
              <label class="check"><input type="checkbox" required> Confirmo que recebi e conferi este contracheque.</label>
              <input name="nome" value="${h(funcionario.nome)}" placeholder="Seu nome completo" required>
@@ -182,6 +183,7 @@ async function abrirContracheque(c) {
     </section>`;
 
   $('#voltar').onclick = telaFolha;
+  if (a) $('#cancelar-assinatura').onclick = () => cancelarMinhaAssinatura(c.id);
   if (!a) {
     setupAssinatura();
     $('#form-assinar').onsubmit = (e) => assinar(e, c);
@@ -349,6 +351,20 @@ async function salvarAssinaturaSalva(dataUrl) {
   if (error) return toast(error.message);
   funcionario.assinatura_salva = dataUrl;
   toast('Assinatura salva');
+  telaFolha();
+}
+
+// ---------- CANCELAR A PRÓPRIA ASSINATURA ----------
+
+async function cancelarMinhaAssinatura(contrachequeId) {
+  const motivo = window.prompt('Por que você quer cancelar a assinatura? (ex.: assinei por engano, desenho errado)');
+  if (motivo === null) return;
+  if (motivo.trim().length < 5) return toast('Informe um motivo com pelo menos 5 letras');
+  if (!window.confirm('Cancelar sua assinatura deste contracheque? Você poderá assinar de novo.')) return;
+
+  const { error } = await sb.rpc('cancelar_minha_assinatura', { p_contracheque: contrachequeId, p_motivo: motivo.trim() });
+  if (error) return toast(error.message);
+  toast('Assinatura cancelada. Você pode assinar de novo.');
   telaFolha();
 }
 
