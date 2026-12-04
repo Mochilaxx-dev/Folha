@@ -297,27 +297,63 @@ function telaDesenharAssinatura() {
   };
 }
 
-// Foto do papel: deixa o fundo branco transparente e deixa só o traço escuro
+// Foto do papel: mede o tom do papel da própria foto, separa a tinta do fundo
+// e recorta só a área da assinatura (fundo vira transparente)
 function processarFoto(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onerror = () => reject(new Error('arquivo de imagem inválido'));
     img.onload = () => {
-      const escala = Math.min(1, 600 / img.width);
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * escala);
-      c.height = Math.round(img.height * escala);
-      const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      const dados = ctx.getImageData(0, 0, c.width, c.height);
+      const escala = Math.min(1, 1000 / Math.max(img.width, img.height));
+      const w = Math.round(img.width * escala);
+      const h = Math.round(img.height * escala);
+      const base = document.createElement('canvas');
+      base.width = w;
+      base.height = h;
+      const ctx = base.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      const dados = ctx.getImageData(0, 0, w, h);
       const p = dados.data;
-      for (let i = 0; i < p.length; i += 4) {
-        const luz = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
-        const alpha = luz < 140 ? 255 : luz < 200 ? Math.round(((200 - luz) / 60) * 255) : 0;
-        p[i] = 29; p[i + 1] = 29; p[i + 2] = 35; p[i + 3] = alpha;
+
+      // Brilho de cada pixel e tom do papel (percentil 90, ou seja, a parte mais clara)
+      const lum = new Float32Array(w * h);
+      for (let i = 0, j = 0; i < p.length; i += 4, j++) {
+        lum[j] = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
       }
+      const ordenado = Float32Array.from(lum).sort();
+      const papel = ordenado[Math.floor(ordenado.length * 0.9)];
+      const limite = papel - 45;
+
+      // Pixels escuros viram tinta (opaca), claros viram transparentes; registra o contorno da tinta
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const j = y * w + x;
+          const alpha = Math.max(0, Math.min(255, ((limite + 25 - lum[j]) * 255) / 50));
+          p[j * 4] = 29; p[j * 4 + 1] = 29; p[j * 4 + 2] = 35; p[j * 4 + 3] = alpha;
+          if (alpha > 60) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < 0) return reject(new Error('não encontrei a assinatura na foto; tire outra com mais luz'));
+
       ctx.putImageData(dados, 0, 0);
-      resolve(c.toDataURL('image/png'));
+
+      // Recorte na área da assinatura, com uma margem
+      const margem = 12;
+      const sx = Math.max(0, minX - margem);
+      const sy = Math.max(0, minY - margem);
+      const cw = Math.min(w, maxX + margem) - sx;
+      const ch = Math.min(h, maxY + margem) - sy;
+      const recorte = document.createElement('canvas');
+      recorte.width = cw;
+      recorte.height = ch;
+      recorte.getContext('2d').drawImage(base, sx, sy, cw, ch, 0, 0, cw, ch);
+      resolve(recorte.toDataURL('image/png'));
     };
     img.src = URL.createObjectURL(file);
   });
