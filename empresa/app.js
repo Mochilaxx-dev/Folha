@@ -99,6 +99,7 @@ async function telaPainel() {
         <button class="menu-item" data-aba="enviar"><span>📤</span>Enviar</button>
         <button class="menu-item" data-aba="contracheques"><span>✍️</span>Contracheques</button>
         <button class="menu-item" data-aba="assinaturas"><span>✅</span>Assinaturas</button>
+        <button class="menu-item" data-aba="ponto"><span>🕒</span>Ponto</button>
       </nav>
 
       <div class="conteudo">
@@ -147,6 +148,23 @@ async function telaPainel() {
           </section>
         </div>
 
+        <div id="aba-ponto" class="hidden">
+          <section class="card">
+            <h2>Folha de ponto</h2>
+            <p><small>Gera o PDF do mês com os dias, feriados e fins de semana já marcados. Imprima ou envie para assinatura.</small></p>
+            <form id="form-ponto">
+              <input name="nome" placeholder="Nome do funcionário" required>
+              <input name="cpf" placeholder="CPF" inputmode="numeric">
+              <input name="matricula" placeholder="Matrícula">
+              <input name="cargo" placeholder="Cargo / função">
+              <input name="jornada" placeholder="Jornada (ex.: 08h às 17h, seg. a sex.)">
+              <input name="mes" type="month" required>
+              <textarea name="feriados" rows="3" placeholder="Feriados da cidade, um por linha (ex.: 15/08 - Aniversário da cidade)" style="font:inherit;padding:10px 14px;border:1px solid #d0d5e0;border-radius:10px"></textarea>
+              <button>Gerar folha de ponto (PDF)</button>
+            </form>
+          </section>
+        </div>
+
         <div id="aba-assinaturas" class="hidden">
           <section class="card">
             <h2>Contracheques assinados</h2>
@@ -164,6 +182,7 @@ async function telaPainel() {
   $('#baixar-modelo').onclick = baixarModelo;
   $('#arquivo-import').onchange = lerPlanilha;
   $('#upload').onsubmit = enviarContracheque;
+  $('#form-ponto').onsubmit = gerarPontoPdf;
   await carregarFuncionarios();
   await carregarContracheques();
 }
@@ -585,3 +604,23 @@ async function anularAssinatura(contrachequeId) {
 }
 
 init();
+
+// ---------- FOLHA DE PONTO ----------
+
+async function gerarPontoPdf(e) {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const [ano, mes] = f.mes.split('-').map(Number);
+  try {
+    const bytes = await gerarFolhaPonto({
+      empresa: 'DRG Contábil', nome: f.nome, cpf: f.cpf, matricula: f.matricula,
+      cargo: f.cargo, jornada: f.jornada, ano, mes,
+      feriadosExtras: pontoLerFeriadosExtras(f.feriados),
+    });
+    salvarNoPc(new Blob([bytes], { type: 'application/pdf' }),
+      `ponto_${nomeSeguro(f.nome)}_${f.mes}.pdf`);
+    toast('Folha de ponto gerada.');
+  } catch (err) {
+    toast('Não foi possível gerar a folha: ' + err.message);
+  }
+}
