@@ -229,7 +229,7 @@ async function carregarContracheques() {
         <div class="botoes-assinatura">
           <button class="ghost" data-ver="${i}">Ver PDF</button>
           <button class="ghost" data-pdf="${i}">Baixar PDF</button>
-          ${a ? `<button class="ghost" data-comp="${i}">Baixar comprovante</button>` : ''}
+          ${a ? `<button data-assinado="${i}">Baixar contracheque assinado</button>` : ''}
         </div>
       </div>`;
   }).join('') || '<p>Nenhum contracheque enviado ainda.</p>';
@@ -237,8 +237,8 @@ async function carregarContracheques() {
   document.querySelectorAll('[data-pdf]').forEach((b) => {
     b.onclick = () => baixarPdf(data[+b.dataset.pdf]);
   });
-  document.querySelectorAll('[data-comp]').forEach((b) => {
-    b.onclick = () => baixarComprovante(data[+b.dataset.comp]);
+  document.querySelectorAll('[data-assinado]').forEach((b) => {
+    b.onclick = () => baixarAssinado(data[+b.dataset.assinado]);
   });
   document.querySelectorAll('[data-ver]').forEach((b) => {
     b.onclick = async () => {
@@ -388,26 +388,45 @@ async function baixarPdf(c) {
   salvarNoPc(blob, `contracheque_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.pdf`);
 }
 
-// Comprovante da assinatura: nome, data, assinatura desenhada e código do PDF (abre no navegador e imprime)
-function baixarComprovante(c) {
+// Gera o contracheque com a assinatura aplicada na última página
+async function baixarAssinado(c) {
   const a = c.assinaturas?.[0];
   if (!a) return toast('Este contracheque ainda não foi assinado');
-  const html = `<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><title>Comprovante de assinatura</title></head>
-<body style="font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#1d2330;line-height:1.5">
-  <h2 style="color:#3d2a94">Comprovante de assinatura de contracheque</h2>
-  <p><b>Empresa:</b> ${h(empresa.nome)} · CNPJ ${h(empresa.cnpj)}</p>
-  <p><b>Funcionário:</b> ${h(c.funcionario?.nome)}</p>
-  <p><b>Competência:</b> ${h(c.competencia)}</p>
-  <p><b>Assinado por:</b> ${h(a.nome_digitado)}</p>
-  <p><b>Data e hora:</b> ${dt(a.assinado_em)}</p>
-  <p><b>Assinatura:</b><br><img src="${h(a.imagem_assinatura)}" alt="Assinatura" style="height:90px;border:1px solid #ddd;padding:4px;background:#fff"></p>
-  <p><b>Código SHA-256 do contracheque (PDF):</b><br><code style="word-break:break-all">${h(c.sha256)}</code></p>
-  <hr>
-  <p style="font-size:12px;color:#5b6573">Assinatura eletrônica simples. O contracheque original (PDF) não foi alterado. O código acima permite conferir que o arquivo é o mesmo que foi assinado.</p>
-</body></html>`;
-  salvarNoPc(new Blob([html], { type: 'text/html;charset=utf-8' }),
-    `comprovante_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.html`);
+  try {
+    const { data: s, error } = await sb.storage.from('contracheques').createSignedUrl(c.arquivo_path, 120);
+    if (error) throw error;
+    const bytes = await (await fetch(s.signedUrl)).arrayBuffer();
+
+    const pdf = await PDFLib.PDFDocument.load(bytes);
+    const pagina = pdf.getPage(pdf.getPageCount() - 1);
+    const { width } = pagina.getSize();
+    const fonte = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+
+    // Assinatura desenhada, no canto inferior direito
+    const imagem = await pdf.embedPng(await (await fetch(a.imagem_assinatura)).arrayBuffer());
+    const larg = 140;
+    const alt = (imagem.height * larg) / imagem.width;
+    const x = width - 50 - larg;
+    const y = 70;
+    pagina.drawImage(imagem, { x, y, width: larg, height: alt });
+    pagina.drawLine({ start: { x: x - 10, y: y - 4 }, end: { x: x + larg + 10, y: y - 4 }, thickness: 0.7 });
+
+    // Dados da assinatura, abaixo da linha
+    const linhas = [
+      `Assinado eletronicamente por ${a.nome_digitado}`,
+      `Data e hora: ${dt(a.assinado_em)}`,
+      `Codigo SHA-256 do arquivo: ${c.sha256}`,
+    ];
+    linhas.forEach((texto, i) => {
+      pagina.drawText(texto, { x: 40, y: y - 20 - i * 12, size: i === 2 ? 6.5 : 8, font: fonte });
+    });
+
+    const out = await pdf.save();
+    salvarNoPc(new Blob([out], { type: 'application/pdf' }),
+      `contracheque_assinado_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.pdf`);
+  } catch (err) {
+    toast('Não consegui gerar o PDF assinado: ' + err.message);
+  }
 }
 
 init();
