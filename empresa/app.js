@@ -465,10 +465,9 @@ async function baixarAssinado(c) {
     if (campo) {
       // Assinatura logo acima da linha, e data no campo DATA
       const pagina = pdf.getPage(campo.pagina);
+      // Sem desenho gravado, o campo de assinatura fica em branco (nunca um nome digitado no lugar)
       if (imagem) {
         pagina.drawImage(imagem, { x: campo.assinatura.x + 5, y: campo.assinatura.y + 6, width: largura, height: altura });
-      } else {
-        pagina.drawText(a.nome_digitado, { x: campo.assinatura.x + 5, y: campo.assinatura.y + 10, size: 10, font: fonte });
       }
       if (campo.data) {
         pagina.drawText(dataAssinatura, { x: campo.data.x - 6, y: campo.data.y + 10, size: 9, font: fonte });
@@ -481,7 +480,7 @@ async function baixarAssinado(c) {
       pagina.drawText(`Assinado eletronicamente por ${a.nome_digitado} em ${dataAssinatura}`, { x: 40, y: 56, size: 8, font: fonte });
       toast('Não encontrei o campo "ASSINATURA DO FUNCIONÁRIO" neste PDF. Coloquei a assinatura no canto inferior.');
     }
-    if (!imagem) toast('Esta assinatura não tem desenho salvo. O PDF saiu só com o nome e a data.');
+    if (!imagem) toast('Esta assinatura não tem desenho salvo. O campo de assinatura ficou em branco.');
 
     const out = await pdf.save();
     salvarNoPc(new Blob([out], { type: 'application/pdf' }),
