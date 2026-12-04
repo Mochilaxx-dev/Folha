@@ -95,12 +95,12 @@ async function telaPainel() {
   $('#app').innerHTML = `
     <div class="painel">
       <nav class="menu-lateral">
-        <button class="menu-item ativa" data-aba="funcionarios"><span>💵</span>Funcionários</button>
-        <button class="menu-item" data-aba="enviar"><span>📤</span>Enviar</button>
-        <button class="menu-item" data-aba="contracheques"><span>✍️</span>Contracheques</button>
-        <button class="menu-item" data-aba="assinaturas"><span>✅</span>Assinaturas</button>
-        <button class="menu-item" data-aba="ponto"><span>🕒</span>Ponto</button>
-        <button class="menu-item" data-aba="ficha"><span>👤</span>Ficha</button>
+        <button class="menu-item ativa" data-aba="funcionarios"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>Funcionários</button>
+        <button class="menu-item" data-aba="enviar"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>Enviar</button>
+        <button class="menu-item" data-aba="contracheques"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>Contracheques</button>
+        <button class="menu-item" data-aba="assinaturas"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Assinaturas</button>
+        <button class="menu-item" data-aba="ponto"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
+        <button class="menu-item" data-aba="ficha"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Ficha</button>
       </nav>
 
       <div class="conteudo">
@@ -215,7 +215,7 @@ async function carregarFuncionarios() {
   $('#lista-func').innerHTML = data.map((f) => `
     <li><b>${h(f.nome)}</b>
       <small>CPF ${h(f.cpf)} · Matrícula ${h(f.matricula || '—')} · ${h(f.funcao || '—')}</small>
-      <small>${f.auth_user_id ? '✅ acesso ativo' : '⏳ ainda não entrou no app'}</small>
+      <small>${f.auth_user_id ? '<span class="selo ok">Acesso ativo</span>' : '<span class="selo espera">Ainda não entrou</span>'}</small>
     </li>`).join('') || '<li>Nenhum funcionário cadastrado.</li>';
 
   $('#sel-func').innerHTML = data.map((f) =>
@@ -313,8 +313,8 @@ async function carregarContracheques() {
   $('#lista-cc').innerHTML = data.map((c, i) => {
     const a = assinaturaDe(c);
     const status = a
-      ? `✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}`
-      : '⏳ Aguardando assinatura';
+      ? `<span class="selo ok">Assinado</span> ${h(a.nome_digitado)} · ${dt(a.assinado_em)}`
+      : '<span class="selo espera">Aguardando assinatura</span>';
     return `
       <div class="item">
         <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
@@ -333,7 +333,7 @@ async function carregarContracheques() {
     return `
       <div class="item">
         <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
-        <small>✅ Assinado em ${dt(a.assinado_em)}</small>
+        <small><span class="selo ok">Assinado</span> ${dt(a.assinado_em)}</small>
         ${a.imagem_assinatura ? `<img class="assinatura-img" src="${a.imagem_assinatura}" alt="Assinatura">` : '<small>Sem desenho salvo</small>'}
         <div class="botoes-assinatura">
           <button data-assinado="${i}">Baixar assinado</button>
@@ -439,7 +439,7 @@ function mostrarPrevia() {
         <div class="item">
           <small>Linha ${r.linha}</small>
           <b>${h(r.nome || '(sem nome)')}</b>
-          <small>CPF ${h(r.cpf)} · ${r.status === 'ok' ? '✅ pronto' : '⚠️ ' + h(r.status)}</small>
+          <small>CPF ${h(r.cpf)} · ${r.status === 'ok' ? '<span class="selo ok">Pronto</span>' : '<span class="selo alerta">' + h(r.status) + '</span>'}</small>
         </div>`).join('')}
     </div>
     <button id="confirmar-import" ${validos.length ? '' : 'disabled'}>Cadastrar ${validos.length} funcionário(s)</button>`;
@@ -685,7 +685,7 @@ function renderFicha() {
   const linhasCc = ccs.length ? ccs.map((c) => {
     const a = assinaturaDe(c);
     return `<li><b>${h(c.competencia)}</b>
-      <small>✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}</small>
+      <small><span class="selo ok">Assinado</span> por ${h(a.nome_digitado)} · ${dt(a.assinado_em)}</small>
       <div class="botoes-assinatura">
         <button data-ficha-assinado="${c.id}">Baixar assinado</button>
       </div></li>`;
@@ -698,7 +698,7 @@ function renderFicha() {
         <div><small>CPF</small><b>${h(f.cpf || '—')}</b></div>
         <div><small>Matrícula</small><b>${h(f.matricula || '—')}</b></div>
         <div><small>Função / cargo</small><b>${h(f.funcao || 'Não cadastrada')}</b></div>
-        <div><small>Acesso ao app</small><b>${f.auth_user_id ? '✅ Ativo' : '⏳ Ainda não entrou'}</b></div>
+        <div><small>Acesso ao app</small><b>${f.auth_user_id ? '<span class="selo ok">Ativo</span>' : '<span class="selo espera">Ainda não entrou</span>'}</b></div>
       </div>
     </section>
     <section class="card">

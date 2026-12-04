@@ -161,3 +161,13 @@ ul { padding: 0; margin: 0; }
 .ficha-grade div { display: flex; flex-direction: column; gap: 2px; }
 .ficha-grade b { font-weight: 600; color: var(--texto); }
 @media (max-width: 720px) { .ficha-grade { grid-template-columns: 1fr; } }
+
+/* ===== Ícones e selos de status ===== */
+.menu-item .ico { display: flex; align-items: center; justify-content: center; height: 24px; }
+.selo {
+  display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 5px 9px;
+  border-radius: 999px; vertical-align: middle; margin-right: 4px;
+}
+.selo.ok { background: var(--verde-suave); color: var(--verde); }
+.selo.espera { background: var(--ambar-suave); color: var(--ambar); }
+.selo.alerta { background: #fdecec; color: #b42318; }
