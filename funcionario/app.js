@@ -125,6 +125,7 @@ async function telaFolha() {
       <div class="botoes-assinatura">
         <button class="ghost" id="btn-desenhar">Desenhar</button>
         <button class="ghost" id="btn-foto">Enviar foto do papel</button>
+        ${funcionario.assinatura_salva ? '<button class="ghost" id="btn-apagar">Apagar assinatura salva</button>' : ''}
       </div>
       <input type="file" id="foto-assinatura" accept="image/*" class="hidden">
     </section>`;
@@ -132,6 +133,7 @@ async function telaFolha() {
   $('#btn-desenhar').onclick = telaDesenharAssinatura;
   $('#btn-foto').onclick = () => $('#foto-assinatura').click();
   $('#foto-assinatura').onchange = receberFoto;
+  if (funcionario.assinatura_salva) $('#btn-apagar').onclick = apagarAssinaturaSalva;
 
   const { data, error } = await sb.from('contracheques')
     .select('id, competencia, arquivo_path, assinaturas(assinado_em, nome_digitado)')
@@ -351,6 +353,18 @@ async function salvarAssinaturaSalva(dataUrl) {
   if (error) return toast(error.message);
   funcionario.assinatura_salva = dataUrl;
   toast('Assinatura salva');
+  telaFolha();
+}
+
+// ---------- APAGAR A ASSINATURA SALVA ----------
+
+// Apaga só a assinatura salva (desenho ou foto). Os contracheques já assinados continuam com o histórico.
+async function apagarAssinaturaSalva() {
+  if (!window.confirm('Apagar sua assinatura salva? Nos próximos contracheques você vai precisar desenhar ou enviar uma foto de novo.')) return;
+  const { error } = await sb.rpc('salvar_minha_assinatura', { p_imagem: null });
+  if (error) return toast(error.message);
+  funcionario.assinatura_salva = null;
+  toast('Assinatura salva apagada');
   telaFolha();
 }
 
