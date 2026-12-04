@@ -1,5 +1,10 @@
 // Funções compartilhadas pelos dois apps
-const sb = supabase.createClient(FOLHA_CONFIG.SUPABASE_URL, FOLHA_CONFIG.SUPABASE_ANON_KEY);
+// Cada app guarda o login em um lugar separado, para a empresa e o funcionário
+// não compartilharem a mesma sessão no mesmo navegador.
+const AREA_APP = location.pathname.includes('/funcionario') ? 'funcionario' : 'empresa';
+const sb = supabase.createClient(FOLHA_CONFIG.SUPABASE_URL, FOLHA_CONFIG.SUPABASE_ANON_KEY, {
+  auth: { storageKey: `folha-auth-${AREA_APP}` },
+});
 
 const $ = (sel, el = document) => el.querySelector(sel);
 
