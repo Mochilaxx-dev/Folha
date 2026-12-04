@@ -116,7 +116,22 @@ async function telaFolha() {
     <section class="card">
       <h2>Olá, ${h(funcionario.nome)}</h2>
       <div id="lista"></div>
+    </section>
+    <section class="card">
+      <h2>Minha assinatura</h2>
+      ${funcionario.assinatura_salva
+        ? `<img class="assinatura-img" src="${funcionario.assinatura_salva}" alt="Minha assinatura">`
+        : '<p><small>Você ainda não tem uma assinatura salva.</small></p>'}
+      <div class="botoes-assinatura">
+        <button class="ghost" id="btn-desenhar">Desenhar</button>
+        <button class="ghost" id="btn-foto">Enviar foto do papel</button>
+      </div>
+      <input type="file" id="foto-assinatura" accept="image/*" class="hidden">
     </section>`;
+
+  $('#btn-desenhar').onclick = telaDesenharAssinatura;
+  $('#btn-foto').onclick = () => $('#foto-assinatura').click();
+  $('#foto-assinatura').onchange = receberFoto;
 
   const { data, error } = await sb.from('contracheques')
     .select('id, competencia, arquivo_path, assinaturas(assinado_em, nome_digitado)')
@@ -155,7 +170,11 @@ async function abrirContracheque(c) {
         : `<form id="form-assinar">
              <label class="check"><input type="checkbox" required> Confirmo que recebi e conferi este contracheque.</label>
              <input name="nome" value="${h(funcionario.nome)}" placeholder="Seu nome completo" required>
-             <p><small>Desenhe sua assinatura no quadro abaixo, com o dedo ou o mouse:</small></p>
+             ${funcionario.assinatura_salva ? `
+             <label class="check"><input type="checkbox" name="usar_salva" checked> Usar minha assinatura salva</label>
+             <img class="assinatura-img" src="${funcionario.assinatura_salva}" alt="Minha assinatura">
+             <p><small>Ou desenhe uma assinatura diferente abaixo:</small></p>` : `
+             <p><small>Desenhe sua assinatura no quadro abaixo, com o dedo ou o mouse:</small></p>`}
              <canvas id="assinatura"></canvas>
              <button type="button" class="ghost" id="limpar">Limpar assinatura</button>
              <button>Assinar contracheque</button>
@@ -213,7 +232,8 @@ function setupAssinatura() {
 async function assinar(e, c) {
   e.preventDefault();
   const nome = new FormData(e.target).get('nome').trim();
-  if (!assinaturaDesenhada) return toast('Desenhe sua assinatura no quadro antes de assinar');
+  const usarSalva = !!e.target.usar_salva?.checked && !!funcionario.assinatura_salva;
+  if (!usarSalva && !assinaturaDesenhada) return toast('Desenhe sua assinatura ou use a assinatura salva');
   const btn = e.target.querySelector('button');
   btn.disabled = true;
   btn.textContent = 'Assinando...';
@@ -233,7 +253,7 @@ async function assinar(e, c) {
       nome_digitado: nome,
       sha256_documento: hash,
       user_agent: navigator.userAgent.slice(0, 300),
-      imagem_assinatura: $('#assinatura').toDataURL('image/png'),
+      imagem_assinatura: usarSalva ? funcionario.assinatura_salva : $('#assinatura').toDataURL('image/png'),
     });
     if (error) throw error;
 
@@ -244,6 +264,86 @@ async function assinar(e, c) {
     btn.disabled = false;
     btn.textContent = 'Assinar contracheque';
   }
+}
+
+// ---------- ASSINATURA SALVA ----------
+
+// Tela para desenhar a assinatura que fica salva
+function telaDesenharAssinatura() {
+  $('#app').innerHTML = `
+    <button id="voltar" class="ghost">← Voltar</button>
+    <section class="card">
+      <h2>Desenhe sua assinatura</h2>
+      <p><small>Desenhe no quadro com o dedo ou o mouse. Ela fica salva para os próximos contracheques.</small></p>
+      <canvas id="assinatura"></canvas>
+      <button type="button" class="ghost" id="limpar">Limpar</button>
+      <button id="salvar-assinatura">Salvar como minha assinatura</button>
+    </section>`;
+  $('#voltar').onclick = telaFolha;
+  setupAssinatura();
+  $('#salvar-assinatura').onclick = () => {
+    if (!assinaturaDesenhada) return toast('Desenhe sua assinatura primeiro');
+    salvarAssinaturaSalva($('#assinatura').toDataURL('image/png'));
+  };
+}
+
+// Foto do papel: deixa o fundo branco transparente e deixa só o traço escuro
+function processarFoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('arquivo de imagem inválido'));
+    img.onload = () => {
+      const escala = Math.min(1, 600 / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * escala);
+      c.height = Math.round(img.height * escala);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const dados = ctx.getImageData(0, 0, c.width, c.height);
+      const p = dados.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const luz = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+        const alpha = luz < 140 ? 255 : luz < 200 ? Math.round(((200 - luz) / 60) * 255) : 0;
+        p[i] = 29; p[i + 1] = 29; p[i + 2] = 35; p[i + 3] = alpha;
+      }
+      ctx.putImageData(dados, 0, 0);
+      resolve(c.toDataURL('image/png'));
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function receberFoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    telaPreviaFoto(await processarFoto(file));
+  } catch (err) {
+    toast('Não consegui ler a foto: ' + err.message);
+  }
+}
+
+function telaPreviaFoto(dataUrl) {
+  $('#app').innerHTML = `
+    <button id="voltar" class="ghost">← Voltar</button>
+    <section class="card">
+      <h2>Confira sua assinatura</h2>
+      <p><small>O fundo foi removido. Se o traço ficou fraco, tire outra foto com mais luz e sobre o papel.</small></p>
+      <img class="assinatura-img" src="${dataUrl}" alt="Prévia da assinatura" style="height:120px">
+      <button id="salvar-foto">Salvar assinatura</button>
+      <button class="ghost" id="cancelar-foto">Cancelar</button>
+    </section>`;
+  $('#voltar').onclick = telaFolha;
+  $('#cancelar-foto').onclick = telaFolha;
+  $('#salvar-foto').onclick = () => salvarAssinaturaSalva(dataUrl);
+}
+
+async function salvarAssinaturaSalva(dataUrl) {
+  const { error } = await sb.rpc('salvar_minha_assinatura', { p_imagem: dataUrl });
+  if (error) return toast(error.message);
+  funcionario.assinatura_salva = dataUrl;
+  toast('Assinatura salva');
+  telaFolha();
 }
 
 init();
