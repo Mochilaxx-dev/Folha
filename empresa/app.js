@@ -93,61 +93,68 @@ function telaCadastrarEmpresa() {
 
 async function telaPainel() {
   $('#app').innerHTML = `
-    <nav class="abas">
-      <button class="aba ativa" data-aba="funcionarios">Funcionários</button>
-      <button class="aba" data-aba="contracheques">Contracheques</button>
-      <button class="aba" data-aba="assinaturas">Assinaturas</button>
-    </nav>
+    <div class="painel">
+      <nav class="menu-lateral">
+        <button class="menu-item ativa" data-aba="funcionarios"><span>💵</span>Funcionários</button>
+        <button class="menu-item" data-aba="enviar"><span>📤</span>Enviar</button>
+        <button class="menu-item" data-aba="contracheques"><span>✍️</span>Contracheques</button>
+        <button class="menu-item" data-aba="assinaturas"><span>✅</span>Assinaturas</button>
+      </nav>
 
-    <div id="aba-funcionarios">
-      <section class="card">
-        <h2>Cadastrar funcionário</h2>
-        <form id="novo-func">
-          <input name="nome" placeholder="Nome completo" required>
-          <input name="cpf" placeholder="CPF (login do funcionário)" inputmode="numeric" required>
-          <input name="matricula" placeholder="Matrícula">
-          <input name="funcao" placeholder="Função / cargo">
-          <button>Adicionar funcionário</button>
-        </form>
-      </section>
+      <div class="conteudo">
+        <div id="aba-funcionarios">
+          <section class="card">
+            <h2>Cadastrar funcionário</h2>
+            <form id="novo-func">
+              <input name="nome" placeholder="Nome completo" required>
+              <input name="cpf" placeholder="CPF (login do funcionário)" inputmode="numeric" required>
+              <input name="matricula" placeholder="Matrícula">
+              <input name="funcao" placeholder="Função / cargo">
+              <button>Adicionar funcionário</button>
+            </form>
+          </section>
 
-      <section class="card">
-        <h2>Importar planilha</h2>
-        <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
-        <button class="ghost" id="baixar-modelo">Baixar modelo</button>
-        <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
-        <div id="previa"></div>
-      </section>
+          <section class="card">
+            <h2>Importar planilha</h2>
+            <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
+            <button class="ghost" id="baixar-modelo">Baixar modelo</button>
+            <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
+            <div id="previa"></div>
+          </section>
 
-      <section class="card">
-        <h2>Funcionários cadastrados</h2>
-        <ul id="lista-func" class="lista"></ul>
-      </section>
-    </div>
+          <section class="card">
+            <h2>Funcionários cadastrados</h2>
+            <ul id="lista-func" class="lista"></ul>
+          </section>
+        </div>
 
-    <div id="aba-contracheques" class="hidden">
-      <section class="card">
-        <h2>Enviar contracheque</h2>
-        <form id="upload">
-          <select name="funcionario" id="sel-func" required></select>
-          <input name="competencia" type="month" required>
-          <input name="arquivo" type="file" accept="application/pdf" required>
-          <button>Enviar contracheque</button>
-        </form>
-      </section>
+        <div id="aba-enviar" class="hidden">
+          <section class="card">
+            <h2>Enviar contracheque</h2>
+            <form id="upload">
+              <select name="funcionario" id="sel-func" required></select>
+              <input name="competencia" type="month" required>
+              <input name="arquivo" type="file" accept="application/pdf" required>
+              <button>Enviar contracheque</button>
+            </form>
+          </section>
+        </div>
 
-      <section class="card">
-        <h2>Contracheques enviados</h2>
-        <div id="lista-cc"></div>
-      </section>
-    </div>
+        <div id="aba-contracheques" class="hidden">
+          <section class="card">
+            <h2>Contracheques enviados</h2>
+            <div id="lista-cc"></div>
+          </section>
+        </div>
 
-    <div id="aba-assinaturas" class="hidden">
-      <section class="card">
-        <h2>Contracheques assinados</h2>
-        <p><small>Baixe o contracheque com a assinatura, ou anule uma assinatura errada (exige um motivo).</small></p>
-        <div id="lista-assinadas"></div>
-      </section>
+        <div id="aba-assinaturas" class="hidden">
+          <section class="card">
+            <h2>Contracheques assinados</h2>
+            <p><small>Baixe o contracheque com a assinatura, ou anule uma assinatura errada (exige um motivo).</small></p>
+            <div id="lista-assinadas"></div>
+          </section>
+        </div>
+      </div>
     </div>`;
 
   document.querySelectorAll('[data-aba]').forEach((b) => {
@@ -162,7 +169,7 @@ async function telaPainel() {
 }
 
 function mostrarAba(nome) {
-  document.querySelectorAll('[data-aba]').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
+  document.querySelectorAll('.menu-item').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
   document.querySelectorAll('[id^="aba-"]').forEach((el) => el.classList.toggle('hidden', el.id !== `aba-${nome}`));
 }
 
