@@ -422,7 +422,11 @@ async function baixarAssinado(c) {
     if (error) throw error;
     const bytes = await (await fetch(s.signedUrl)).arrayBuffer();
 
-    const campo = await acharCampoAssinatura(bytes);
+    // Se a leitura do texto do PDF falhar, segue com a posição do canto
+    const campo = await acharCampoAssinatura(bytes).catch((e) => {
+      console.warn('Leitura do campo de assinatura falhou:', e);
+      return null;
+    });
     const pdf = await PDFLib.PDFDocument.load(bytes.slice(0));
     const fonte = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
     const imagem = await pdf.embedPng(await (await fetch(a.imagem_assinatura)).arrayBuffer());
@@ -444,14 +448,15 @@ async function baixarAssinado(c) {
       const { width } = pagina.getSize();
       pagina.drawImage(imagem, { x: width - 50 - largura, y: 70, width: largura, height: altura });
       pagina.drawText(`Assinado eletronicamente por ${a.nome_digitado} em ${dataAssinatura}`, { x: 40, y: 56, size: 8, font: fonte });
-      toast('Não encontrei o campo "ASSINATURA DO FUNCIONÁRIO" neste PDF. Coloquei a assinatura no canto.');
+      toast('Não encontrei o campo "ASSINATURA DO FUNCIONÁRIO" neste PDF. Coloquei a assinatura no canto inferior.');
     }
 
     const out = await pdf.save();
     salvarNoPc(new Blob([out], { type: 'application/pdf' }),
       `contracheque_assinado_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.pdf`);
   } catch (err) {
-    toast('Não consegui gerar o PDF assinado: ' + err.message);
+    console.error('Erro ao gerar PDF assinado:', err);
+    toast('Não consegui gerar o PDF assinado: ' + (err?.message || err?.name || 'veja o console (F12)'));
   }
 }
 
