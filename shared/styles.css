@@ -59,6 +59,9 @@ small { color: var(--cinza); }
 .pdf { width: 100%; height: 55vh; border: 1px solid #dde3ea; border-radius: 10px; }
 .ok { color: #1e7b34; font-weight: 600; }
 .hidden { display: none; }
+.abas { display: flex; gap: 6px; margin-bottom: 12px; }
+.aba { flex: 1; background: #fff; color: var(--cor); border: 1px solid var(--cor); padding: 11px 6px; font-size: 14px; white-space: nowrap; margin-top: 0; }
+.aba.ativa { background: var(--cor); color: #fff; }
 .botoes-assinatura { display: flex; gap: 8px; margin-top: 8px; }
 .botoes-assinatura button { flex: 1; margin-top: 0; }
 #assinatura { width: 100%; height: 170px; border: 2px dashed #b9b4d6; border-radius: 10px; background: #fff; touch-action: none; }

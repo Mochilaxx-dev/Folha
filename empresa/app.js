@@ -93,53 +93,77 @@ function telaCadastrarEmpresa() {
 
 async function telaPainel() {
   $('#app').innerHTML = `
-    <section class="card">
-      <h2>Funcionários</h2>
-      <form id="novo-func">
-        <input name="nome" placeholder="Nome completo" required>
-        <input name="cpf" placeholder="CPF (login do funcionário)" inputmode="numeric" required>
-        <input name="matricula" placeholder="Matrícula">
-        <input name="funcao" placeholder="Função / cargo">
-        <button>Adicionar funcionário</button>
-      </form>
-      <ul id="lista-func" class="lista"></ul>
-    </section>
+    <nav class="abas">
+      <button class="aba ativa" data-aba="funcionarios">Funcionários</button>
+      <button class="aba" data-aba="contracheques">Contracheques</button>
+      <button class="aba" data-aba="assinaturas">Assinaturas</button>
+    </nav>
 
-    <section class="card">
-      <h2>Importar planilha</h2>
-      <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
-      <button class="ghost" id="baixar-modelo">Baixar modelo</button>
-      <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
-      <div id="previa"></div>
-    </section>
+    <div id="aba-funcionarios">
+      <section class="card">
+        <h2>Cadastrar funcionário</h2>
+        <form id="novo-func">
+          <input name="nome" placeholder="Nome completo" required>
+          <input name="cpf" placeholder="CPF (login do funcionário)" inputmode="numeric" required>
+          <input name="matricula" placeholder="Matrícula">
+          <input name="funcao" placeholder="Função / cargo">
+          <button>Adicionar funcionário</button>
+        </form>
+      </section>
 
-    <section class="card">
-      <h2>Enviar contracheque</h2>
-      <form id="upload">
-        <select name="funcionario" id="sel-func" required></select>
-        <input name="competencia" type="month" required>
-        <input name="arquivo" type="file" accept="application/pdf" required>
-        <button>Enviar contracheque</button>
-      </form>
-    </section>
+      <section class="card">
+        <h2>Importar planilha</h2>
+        <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
+        <button class="ghost" id="baixar-modelo">Baixar modelo</button>
+        <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
+        <div id="previa"></div>
+      </section>
 
-    <section class="card">
-      <h2>Contracheques e assinaturas</h2>
-      <div id="lista-cc"></div>
-    </section>
+      <section class="card">
+        <h2>Funcionários cadastrados</h2>
+        <ul id="lista-func" class="lista"></ul>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Anular assinatura</h2>
-      <p><small>Use só quando a assinatura estiver errada. A anulação exige um motivo e fica registrada no histórico.</small></p>
-      <div id="lista-anular"></div>
-    </section>`;
+    <div id="aba-contracheques" class="hidden">
+      <section class="card">
+        <h2>Enviar contracheque</h2>
+        <form id="upload">
+          <select name="funcionario" id="sel-func" required></select>
+          <input name="competencia" type="month" required>
+          <input name="arquivo" type="file" accept="application/pdf" required>
+          <button>Enviar contracheque</button>
+        </form>
+      </section>
 
+      <section class="card">
+        <h2>Contracheques enviados</h2>
+        <div id="lista-cc"></div>
+      </section>
+    </div>
+
+    <div id="aba-assinaturas" class="hidden">
+      <section class="card">
+        <h2>Contracheques assinados</h2>
+        <p><small>Baixe o contracheque com a assinatura, ou anule uma assinatura errada (exige um motivo).</small></p>
+        <div id="lista-assinadas"></div>
+      </section>
+    </div>`;
+
+  document.querySelectorAll('[data-aba]').forEach((b) => {
+    b.onclick = () => mostrarAba(b.dataset.aba);
+  });
   $('#novo-func').onsubmit = adicionarFuncionario;
   $('#baixar-modelo').onclick = baixarModelo;
   $('#arquivo-import').onchange = lerPlanilha;
   $('#upload').onsubmit = enviarContracheque;
   await carregarFuncionarios();
   await carregarContracheques();
+}
+
+function mostrarAba(nome) {
+  document.querySelectorAll('[data-aba]').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
+  document.querySelectorAll('[id^="aba-"]').forEach((el) => el.classList.toggle('hidden', el.id !== `aba-${nome}`));
 }
 
 async function carregarFuncionarios() {
@@ -222,8 +246,12 @@ async function carregarContracheques() {
     .order('competencia', { ascending: false });
   if (error) return toast(error.message);
 
+  // Com assinatura única por contracheque, o Supabase devolve objeto ou lista, então aceito os dois
+  const assinaturaDe = (c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
+
+  // Aba Contracheques: todos os arquivos enviados
   $('#lista-cc').innerHTML = data.map((c, i) => {
-    const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
+    const a = assinaturaDe(c);
     const status = a
       ? `✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}`
       : '⏳ Aguardando assinatura';
@@ -231,32 +259,29 @@ async function carregarContracheques() {
       <div class="item">
         <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
         <small>${status}</small>
-        ${a?.imagem_assinatura ? `<img class="assinatura-img" src="${a.imagem_assinatura}" alt="Assinatura desenhada">` : ''}
         <div class="botoes-assinatura">
           <button class="ghost" data-ver="${i}">Ver PDF</button>
           <button class="ghost" data-pdf="${i}">Baixar PDF</button>
-          ${a ? `<button data-assinado="${i}">Baixar contracheque assinado</button>` : ''}
         </div>
       </div>`;
   }).join('') || '<p>Nenhum contracheque enviado ainda.</p>';
 
-  // Lista das assinaturas que podem ser anuladas
-  const assinados = data.filter((c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas));
-  $('#lista-anular').innerHTML = assinados.map((c) => `
-    <div class="item">
-      <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
-      <button class="ghost" data-anular="${c.id}">Anular assinatura</button>
-    </div>`).join('') || '<p>Nenhuma assinatura para anular.</p>';
-  document.querySelectorAll('[data-anular]').forEach((b) => {
-    b.onclick = () => anularAssinatura(b.dataset.anular);
-  });
+  // Aba Assinaturas: só os assinados, com download e anulação
+  const assinados = data.map((c, i) => ({ c, i })).filter(({ c }) => assinaturaDe(c));
+  $('#lista-assinadas').innerHTML = assinados.map(({ c, i }) => {
+    const a = assinaturaDe(c);
+    return `
+      <div class="item">
+        <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
+        <small>✅ Assinado em ${dt(a.assinado_em)}</small>
+        ${a.imagem_assinatura ? `<img class="assinatura-img" src="${a.imagem_assinatura}" alt="Assinatura">` : '<small>Sem desenho salvo</small>'}
+        <div class="botoes-assinatura">
+          <button data-assinado="${i}">Baixar assinado</button>
+          <button class="ghost" data-anular="${c.id}">Anular</button>
+        </div>
+      </div>`;
+  }).join('') || '<p>Nenhuma assinatura ainda.</p>';
 
-  document.querySelectorAll('[data-pdf]').forEach((b) => {
-    b.onclick = () => baixarPdf(data[+b.dataset.pdf]);
-  });
-  document.querySelectorAll('[data-assinado]').forEach((b) => {
-    b.onclick = () => baixarAssinado(data[+b.dataset.assinado]);
-  });
   document.querySelectorAll('[data-ver]').forEach((b) => {
     b.onclick = async () => {
       const c = data[+b.dataset.ver];
@@ -265,6 +290,15 @@ async function carregarContracheques() {
       if (er) return toast(er.message);
       window.open(s.signedUrl, '_blank');
     };
+  });
+  document.querySelectorAll('[data-pdf]').forEach((b) => {
+    b.onclick = () => baixarPdf(data[+b.dataset.pdf]);
+  });
+  document.querySelectorAll('[data-assinado]').forEach((b) => {
+    b.onclick = () => baixarAssinado(data[+b.dataset.assinado]);
+  });
+  document.querySelectorAll('[data-anular]').forEach((b) => {
+    b.onclick = () => anularAssinatura(b.dataset.anular);
   });
 }
 

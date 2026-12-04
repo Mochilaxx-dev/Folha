@@ -124,15 +124,11 @@ async function telaFolha() {
         : '<p><small>Você ainda não tem uma assinatura salva.</small></p>'}
       <div class="botoes-assinatura">
         <button class="ghost" id="btn-desenhar">Desenhar</button>
-        <button class="ghost" id="btn-foto">Enviar foto do papel</button>
         ${funcionario.assinatura_salva ? '<button class="ghost" id="btn-apagar">Apagar assinatura salva</button>' : ''}
       </div>
-      <input type="file" id="foto-assinatura" accept="image/*" class="hidden">
     </section>`;
 
   $('#btn-desenhar').onclick = telaDesenharAssinatura;
-  $('#btn-foto').onclick = () => $('#foto-assinatura').click();
-  $('#foto-assinatura').onchange = receberFoto;
   if (funcionario.assinatura_salva) $('#btn-apagar').onclick = apagarAssinaturaSalva;
 
   const { data, error } = await sb.from('contracheques')
@@ -295,93 +291,6 @@ function telaDesenharAssinatura() {
     if (!assinaturaDesenhada) return toast('Desenhe sua assinatura primeiro');
     salvarAssinaturaSalva($('#assinatura').toDataURL('image/png'));
   };
-}
-
-// Foto do papel: mede o tom do papel da própria foto, separa a tinta do fundo
-// e recorta só a área da assinatura (fundo vira transparente)
-function processarFoto(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onerror = () => reject(new Error('arquivo de imagem inválido'));
-    img.onload = () => {
-      const escala = Math.min(1, 1000 / Math.max(img.width, img.height));
-      const w = Math.round(img.width * escala);
-      const h = Math.round(img.height * escala);
-      const base = document.createElement('canvas');
-      base.width = w;
-      base.height = h;
-      const ctx = base.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, w, h);
-      const dados = ctx.getImageData(0, 0, w, h);
-      const p = dados.data;
-
-      // Brilho de cada pixel e tom do papel (percentil 90, ou seja, a parte mais clara)
-      const lum = new Float32Array(w * h);
-      for (let i = 0, j = 0; i < p.length; i += 4, j++) {
-        lum[j] = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
-      }
-      const ordenado = Float32Array.from(lum).sort();
-      const papel = ordenado[Math.floor(ordenado.length * 0.9)];
-      const limite = papel - 45;
-
-      // Pixels escuros viram tinta (opaca), claros viram transparentes; registra o contorno da tinta
-      let minX = w, minY = h, maxX = -1, maxY = -1;
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const j = y * w + x;
-          const alpha = Math.max(0, Math.min(255, ((limite + 25 - lum[j]) * 255) / 50));
-          p[j * 4] = 29; p[j * 4 + 1] = 29; p[j * 4 + 2] = 35; p[j * 4 + 3] = alpha;
-          if (alpha > 60) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-          }
-        }
-      }
-      if (maxX < 0) return reject(new Error('não encontrei a assinatura na foto; tire outra com mais luz'));
-
-      ctx.putImageData(dados, 0, 0);
-
-      // Recorte na área da assinatura, com uma margem
-      const margem = 12;
-      const sx = Math.max(0, minX - margem);
-      const sy = Math.max(0, minY - margem);
-      const cw = Math.min(w, maxX + margem) - sx;
-      const ch = Math.min(h, maxY + margem) - sy;
-      const recorte = document.createElement('canvas');
-      recorte.width = cw;
-      recorte.height = ch;
-      recorte.getContext('2d').drawImage(base, sx, sy, cw, ch, 0, 0, cw, ch);
-      resolve(recorte.toDataURL('image/png'));
-    };
-    img.src = URL.createObjectURL(file);
-  });
-}
-
-async function receberFoto(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    telaPreviaFoto(await processarFoto(file));
-  } catch (err) {
-    toast('Não consegui ler a foto: ' + err.message);
-  }
-}
-
-function telaPreviaFoto(dataUrl) {
-  $('#app').innerHTML = `
-    <button id="voltar" class="ghost">← Voltar</button>
-    <section class="card">
-      <h2>Confira sua assinatura</h2>
-      <p><small>O fundo foi removido. Se o traço ficou fraco, tire outra foto com mais luz e sobre o papel.</small></p>
-      <img class="assinatura-img" src="${dataUrl}" alt="Prévia da assinatura" style="height:120px">
-      <button id="salvar-foto">Salvar assinatura</button>
-      <button class="ghost" id="cancelar-foto">Cancelar</button>
-    </section>`;
-  $('#voltar').onclick = telaFolha;
-  $('#cancelar-foto').onclick = telaFolha;
-  $('#salvar-foto').onclick = () => salvarAssinaturaSalva(dataUrl);
 }
 
 async function salvarAssinaturaSalva(dataUrl) {
