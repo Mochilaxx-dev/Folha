@@ -118,6 +118,13 @@ async function gerarFolhaPonto(dados) {
       if (fds || feriado) caixa(MARGEM, topo, LARGURA, ALT_LIN, fundoFds);
       texto(String(d).padStart(2, '0'), xs[0] + 4, topo + 4.5, 8.5);
       texto(PONTO_DIAS_SEMANA[diaSemana], xs[1] + 4, topo + 4.5, 8.5, fds ? negrito : normal);
+      // Horário padrão só nos dias úteis (não preenche fins de semana nem feriados)
+      if (dados.horarioPadrao && !fds && !feriado) {
+        const hp = dados.horarioPadrao;
+        [hp.entrada, hp.saidaAlmoco, hp.voltaAlmoco, hp.saida, hp.total].forEach((v, i) => {
+          if (v) texto(v, xs[2 + i] + 4, topo + 4.5, 8.5);
+        });
+      }
       const obs = feriado ? `Feriado: ${feriado}` : (diaSemana === 0 ? 'Domingo' : diaSemana === 6 ? 'Sábado' : '');
       if (obs) texto(obs, xs[8] + 4, topo + 4.5, 7.5, normal, cinza);
     }

@@ -158,7 +158,8 @@ async function telaPainel() {
               <input name="cpf" placeholder="CPF" readonly>
               <input name="matricula" placeholder="Matrícula" readonly>
               <input name="cargo" placeholder="Cargo / função" readonly>
-              <input name="jornada" placeholder="Jornada (ex.: 08h às 17h, seg. a sex.)">
+              <input name="jornada" placeholder="Jornada" value="Seg. a sex., 09:00 às 16:00, almoço 12:00 às 13:00">
+              <label class="check"><input type="checkbox" name="padrao" checked> Preencher horário padrão nos dias úteis (09:00, 12:00, 13:00, 16:00)</label>
               <input name="mes" type="month" required>
               <textarea name="feriados" rows="3" placeholder="Feriados da cidade, um por linha (ex.: 15/08 - Aniversário da cidade)" style="font:inherit;padding:10px 14px;border:1px solid #d0d5e0;border-radius:10px"></textarea>
               <button>Gerar folha de ponto (PDF)</button>
@@ -638,6 +639,9 @@ async function gerarPontoPdf(e) {
       const bytes = await gerarFolhaPonto({
         empresa: 'DRG Contábil', nome: x.nome, cpf: x.cpf, matricula: x.matricula,
         cargo: x.funcao, jornada: f.jornada, ano, mes, feriadosExtras,
+        horarioPadrao: f.padrao ? {
+          entrada: '09:00', saidaAlmoco: '12:00', voltaAlmoco: '13:00', saida: '16:00', total: '06:00',
+        } : null,
       });
       salvarNoPc(new Blob([bytes], { type: 'application/pdf' }),
         `ponto_${nomeSeguro(x.nome)}_${f.mes}.pdf`);
