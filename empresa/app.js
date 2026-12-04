@@ -157,7 +157,7 @@ async function telaPainel() {
               <input name="nome" placeholder="Nome do funcionário" readonly>
               <input name="cpf" placeholder="CPF" readonly>
               <input name="matricula" placeholder="Matrícula" readonly>
-              <input name="cargo" placeholder="Cargo / função" readonly>
+              <input name="cargo" placeholder="Cargo / função (pode digitar)">
               <input name="jornada" placeholder="Jornada" value="Seg. a sex., 08:00 às 16:00, almoço 12:00 às 13:00">
               <label class="check"><input type="checkbox" name="padrao" checked> Preencher horário padrão nos dias úteis (08:00, 12:00, 13:00, 16:00)</label>
               <input name="mes" type="month" required>
