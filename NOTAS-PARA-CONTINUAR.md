@@ -1,0 +1,52 @@
+# Folha — notas para continuar o projeto
+
+Leia este arquivo antes de mexer em qualquer coisa.
+
+## O que é
+Dois apps (PWA, instaláveis no celular) para a DRG Contábil:
+- **Empresa** (`/empresa/`): cadastra funcionários (manual ou planilha), envia contracheques em PDF, acompanha e anula assinaturas, baixa o contracheque assinado.
+- **Funcionário** (`/funcionario/`): entra com CPF (senha inicial = CPF, troca obrigatória no primeiro acesso), vê a folha, assina com desenho na tela e pode apagar a assinatura salva ou cancelar uma assinatura própria.
+
+## Onde está tudo
+- **Código:** este repositório (GitHub Pages publica a branch `main`).
+- **Endereços:**
+  - Empresa: https://mochilaxx-dev.github.io/Folha/empresa/
+  - Funcionário: https://mochilaxx-dev.github.io/Folha/funcionario/
+  - Antigo (Netlify, pausado por limite de créditos, sem atualizações): https://drgpessoal.netlify.app
+- **Banco:** Supabase, projeto `Folha` (região us-east-1). A URL e a chave *publishable* estão em `shared/config.js` (são públicas por desenho; a segurança está nas regras RLS).
+- **Arquivos SQL:** `supabase/schema.sql` (estrutura inicial) e as migrações `supabase/migracao-*.sql`, que devem ser rodadas **uma vez, na ordem**, no SQL Editor do Supabase.
+
+## Migrações — status
+Conferir no SQL Editor quais já foram rodadas (cada uma exige rodar só uma vez):
+1. `migracao-login-cpf.sql` — login por CPF, colunas matrícula/função
+2. `migracao-2-seguranca.sql` — funcionário só enxerga os próprios dados
+3. `migracao-3-assinatura-desenhada.sql` — coluna `imagem_assinatura`
+4. `migracao-4-assinatura-salva.sql` — assinatura salva + função `salvar_minha_assinatura`
+5. `migracao-5-empresa-ve-assinaturas.sql` — regra para a empresa ler assinaturas
+6. `migracao-6-anular-assinatura.sql` — tabela `assinaturas_anuladas` + função `anular_assinatura`
+7. `migracao-7-funcionario-cancela.sql` — função `cancelar_minha_assinatura`
+
+Se alguma função "não existe" no app (erro de schema cache), a migração correspondente não foi rodada.
+
+## Pendências
+- [ ] **Supabase > Authentication > URL Configuration:** trocar o *Site URL* para `https://mochilaxx-dev.github.io/Folha`.
+- [ ] **Supabase > Authentication > Providers > Email:** manter **Confirm email desligado** (os logins de funcionário usam e-mail interno `CPF@folha.app`).
+- [ ] **Assinatura da Carla (2026-11):** a assinatura gravada é de uma foto antiga, sem desenho. Decisão tomada: anular e ela assinar de novo pelo app, desenhando. Feito pela tela da empresa (aba Assinaturas → Anular).
+- [ ] **Teste completo ponta a ponta:** cadastrar funcionário, importar planilha, enviar PDF, assinar no celular, baixar o contracheque assinado (o desenho deve cair em cima da linha "ASSINATURA DO FUNCIONÁRIO", ao lado do campo DATA).
+- [ ] **Ícones PNG** para a instalação no Android (hoje o ícone é a logo JPG).
+
+## Decisões já tomadas (não reverter sem conversar)
+- Assinatura é **eletrônica simples** (desenho + nome + data/hora + hash SHA-256 do PDF + user agent). Não há gov.br; a integração exigiria uma plataforma de assinatura (Clicksign, D4Sign, ZapSign, Autentique).
+- Foto do papel **foi removida**; só desenho na tela.
+- Anular assinatura **não apaga**: move para `assinaturas_anuladas` com motivo (preserva prova).
+- Senha inicial do funcionário é o CPF, com troca obrigatória no primeiro acesso (decisão da empresa; risco aceito).
+- Empresa e funcionário têm **sessões separadas** (`storageKey` diferente em `shared/common.js`).
+
+## Pontos de atenção técnicos
+- Supabase devolve `assinaturas` como **objeto** (não lista) por causa da restrição única em `contracheque_id`. O código aceita os dois formatos.
+- Contracheque assinado é gerado no navegador com **pdf-lib** e **pdf.js** (CDN). O campo de assinatura é localizado pelo texto "ASSINATURA DO FUNCIONÁRIO"; se o PDF for imagem, cai no canto inferior.
+- Assinatura sem desenho (`imagem_assinatura` nulo) gera o PDF com o campo em branco, nunca com nome digitado.
+- O repositório é **público**. Não commitar dados de funcionários, planilhas ou PDFs de contracheque.
+
+## Como continuar em outra sessão
+Abrir uma sessão de Claude Code na nuvem conectada a este repositório e pedir: "continue o projeto Folha, leia NOTAS-PARA-CONTINUAR.md".
