@@ -50,3 +50,21 @@ Se alguma função "não existe" no app (erro de schema cache), a migração cor
 
 ## Como continuar em outra sessão
 Abrir uma sessão de Claude Code na nuvem conectada a este repositório e pedir: "continue o projeto Folha, leia NOTAS-PARA-CONTINUAR.md".
+
+## Estado em 2026-12-04 (sessão local)
+Feito e no ar (branch main):
+- **Empresa:** visual cinza e branco, logo DRG nas cores originais, barra lateral com ícones (PC: fina à esquerda com nome; celular: barra inferior), ícones de linha no lugar dos emojis, selos de status.
+- **Folha de ponto:** gera PDF mensal (31 dias, feriados nacionais + Sexta-feira Santa + Corpus Christi + feriados informados pela empresa, fins de semana sombreados, horário padrão 08:00–12:00 e 13:00–16:00, total 07:00). Preenche nome/CPF/matrícula/função do cadastro; o campo função pode ser digitado. Opção "Todos os funcionários" gera uma folha por pessoa.
+- **Ficha do funcionário:** escolhe um funcionário e vê dados do cadastro e só os contracheques já assinados, com "Baixar assinado".
+- **Calendários:** gerados fora do repositório (Downloads do computador do Erick): calendário do Rio 2026 e 2027 com feriados nacionais, estaduais (São Jorge) e municipais (São Sebastião, aniversário da cidade). Conferir São Sebastião e Corpus Christi (muitas cidades tratam como ponto facultativo).
+
+Pendente:
+1. **Segunda forma de assinatura** além do desenho. Atenção: a regra atual é "nunca nome digitado no PDF" (ddc3f7b). Decidir antes de implementar.
+2. **Férias** (aviso e recibo) no mesmo fluxo do contracheque: exige migração SQL no Supabase.
+3. **Repaginar o painel** de novo, com aparência mais profissional.
+4. **Conferir a barra lateral no celular** com Ctrl+F5 / reabrir o site.
+5. **Ícones PNG** 192 e 512 para instalação no Android e para a loja.
+6. **Função dos funcionários:** conferir no cadastro quem está sem função. O Supabase MCP não conectou nesta sessão; a consulta pode ser feita no SQL Editor (`select nome, cpf, matricula, funcao from funcionarios order by nome;`).
+7. **App na loja (opcional):** o funcionário pode virar app na Play Store (taxa única ~US$ 25) mantendo o site como fonte; iPhone exige App Store (~US$ 99/ano e Mac) ou instalação pelo Safari.
+
+Prazo de entrega: 01/01/2027.
