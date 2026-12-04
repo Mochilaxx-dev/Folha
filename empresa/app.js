@@ -104,6 +104,14 @@ async function telaPainel() {
     </section>
 
     <section class="card">
+      <h2>Importar planilha</h2>
+      <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
+      <button class="ghost" id="baixar-modelo">Baixar modelo</button>
+      <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
+      <div id="previa"></div>
+    </section>
+
+    <section class="card">
       <h2>Enviar contracheque</h2>
       <form id="upload">
         <select name="funcionario" id="sel-func" required></select>
@@ -119,6 +127,8 @@ async function telaPainel() {
     </section>`;
 
   $('#novo-func').onsubmit = adicionarFuncionario;
+  $('#baixar-modelo').onclick = baixarModelo;
+  $('#arquivo-import').onchange = lerPlanilha;
   $('#upload').onsubmit = enviarContracheque;
   await carregarFuncionarios();
   await carregarContracheques();
@@ -226,6 +236,114 @@ async function carregarContracheques() {
       window.open(s.signedUrl, '_blank');
     };
   });
+}
+
+// ---------- IMPORTAR PLANILHA ----------
+let importacao = [];
+
+const normalizaCabecalho = (t) => String(t ?? '')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+
+// Aceita variações de nome de coluna (ex.: "Matrícula", "Função", "Cargo")
+const MAPA_COLUNAS = { nome: 'nome', cpf: 'cpf', matricula: 'matricula', funcao: 'funcao', cargo: 'funcao' };
+
+// Excel costuma apagar zeros à esquerda do CPF (ex.: 01234567890 vira 1234567890)
+function corrigirCpf(v) {
+  const c = String(v ?? '').replace(/\D/g, '');
+  return c.length < 11 ? c.padStart(11, '0') : c;
+}
+
+// Confere os dígitos verificadores do CPF
+function cpfValido(c) {
+  if (!/^\d{11}$/.test(c) || /^(\d)\1{10}$/.test(c)) return false;
+  for (let t = 9; t < 11; t++) {
+    let soma = 0;
+    for (let i = 0; i < t; i++) soma += Number(c[i]) * (t + 1 - i);
+    const digito = ((soma * 10) % 11) % 10;
+    if (digito !== Number(c[t])) return false;
+  }
+  return true;
+}
+
+async function lerPlanilha(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+    if (!linhas.length) return toast('A planilha está vazia');
+
+    const { data: existentes, error } = await sb.from('funcionarios').select('cpf').eq('empresa_id', empresa.id);
+    if (error) return toast(error.message);
+    const jaCadastrados = new Set(existentes.map((f) => f.cpf));
+    const vistos = new Set();
+
+    importacao = linhas.map((linha, i) => {
+      const campos = {};
+      for (const [coluna, valor] of Object.entries(linha)) {
+        const chave = MAPA_COLUNAS[normalizaCabecalho(coluna)];
+        if (chave) campos[chave] = String(valor ?? '').trim();
+      }
+      const cpf = corrigirCpf(campos.cpf);
+      let status = 'ok';
+      if (!campos.nome) status = 'Sem nome';
+      else if (!cpfValido(cpf)) status = 'CPF inválido';
+      else if (jaCadastrados.has(cpf)) status = 'Já cadastrado';
+      else if (vistos.has(cpf)) status = 'CPF repetido na planilha';
+      vistos.add(cpf);
+      return { linha: i + 2, nome: campos.nome, cpf, matricula: campos.matricula || null, funcao: campos.funcao || null, status };
+    });
+    mostrarPrevia();
+  } catch (err) {
+    toast('Não consegui ler a planilha: ' + err.message);
+  }
+}
+
+function mostrarPrevia() {
+  const validos = importacao.filter((r) => r.status === 'ok');
+  $('#previa').innerHTML = `
+    <p><b>${validos.length}</b> de ${importacao.length} linha(s) serão cadastradas.</p>
+    <div style="max-height:300px;overflow:auto">
+      ${importacao.map((r) => `
+        <div class="item">
+          <small>Linha ${r.linha}</small>
+          <b>${h(r.nome || '(sem nome)')}</b>
+          <small>CPF ${h(r.cpf)} · ${r.status === 'ok' ? '✅ pronto' : '⚠️ ' + h(r.status)}</small>
+        </div>`).join('')}
+    </div>
+    <button id="confirmar-import" ${validos.length ? '' : 'disabled'}>Cadastrar ${validos.length} funcionário(s)</button>`;
+  $('#confirmar-import').onclick = confirmarImportacao;
+}
+
+async function confirmarImportacao() {
+  $('#confirmar-import').disabled = true;
+  const registros = importacao
+    .filter((r) => r.status === 'ok')
+    .map((r) => ({ empresa_id: empresa.id, nome: r.nome, cpf: r.cpf, matricula: r.matricula, funcao: r.funcao }));
+
+  let erro = null;
+  for (let i = 0; i < registros.length && !erro; i += 100) {
+    const { error } = await sb.from('funcionarios').insert(registros.slice(i, i + 100));
+    if (error) erro = error;
+  }
+
+  if (erro) toast('Erro ao importar: ' + erro.message + ' (quem já entrou aparece na lista)');
+  else toast(`${registros.length} funcionário(s) cadastrado(s)`);
+
+  importacao = [];
+  $('#previa').innerHTML = '';
+  $('#arquivo-import').value = '';
+  carregarFuncionarios();
+}
+
+function baixarModelo() {
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['nome', 'cpf', 'matricula', 'funcao'],
+    ['Maria da Silva', '12345678909', '001', 'Auxiliar administrativo'],
+  ]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Funcionarios');
+  XLSX.writeFile(wb, 'modelo-funcionarios.xlsx');
 }
 
 init();
