@@ -684,7 +684,12 @@ function renderFicha() {
   const linhasCc = ccs.length ? ccs.map((c) => {
     const a = assinaturaDe(c);
     return `<li><b>${h(c.competencia)}</b>
-      <small>${a ? `✅ Assinado em ${dt(a.assinado_em)}` : '⏳ Aguardando assinatura'}</small></li>`;
+      <small>${a ? `✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}` : '⏳ Aguardando assinatura'}</small>
+      <div class="botoes-assinatura">
+        <button class="ghost" data-ficha-ver="${c.id}">Ver PDF</button>
+        <button class="ghost" data-ficha-pdf="${c.id}">Baixar PDF</button>
+        ${a ? `<button data-ficha-assinado="${c.id}">Baixar assinado</button>` : ''}
+      </div></li>`;
   }).join('') : '<li>Nenhum contracheque enviado.</li>';
 
   $('#ficha-detalhe').innerHTML = `
@@ -700,5 +705,26 @@ function renderFicha() {
     <section class="card">
       <h2>Contracheques (${ccs.length})</h2>
       <ul class="lista">${linhasCc}</ul>
+    </section>
+    <section class="card">
+      <h2>Férias</h2>
+      <p><small>Nenhum documento de férias cadastrado para este funcionário.</small></p>
     </section>`;
+
+  $('#ficha-detalhe').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const pegar = (attr) => contrachequesCache.find((x) => x.id === b.dataset[attr]);
+    if (b.dataset.fichaVer) return abrirPdf(pegar('fichaVer'));
+    if (b.dataset.fichaPdf) return baixarPdf(pegar('fichaPdf'));
+    if (b.dataset.fichaAssinado) return baixarAssinado(pegar('fichaAssinado'));
+  };
+}
+
+// Abre o PDF original em uma nova aba
+async function abrirPdf(c) {
+  if (!c) return;
+  const { data: s, error } = await sb.storage.from('contracheques').createSignedUrl(c.arquivo_path, 120);
+  if (error) return toast(error.message);
+  window.open(s.signedUrl, '_blank');
 }
