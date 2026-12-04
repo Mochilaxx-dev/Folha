@@ -1,0 +1,12 @@
+{
+  "name": "Folha — Funcionário",
+  "short_name": "Minha Folha",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1f4e79",
+  "icons": [
+    { "src": "../shared/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

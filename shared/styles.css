@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f5f8; color: #1d2330; }
+header { background: #1f4e79; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+header h1 { font-size: 18px; margin: 0; }
+header button { width: auto; padding: 8px 12px; background: #fff; color: #1f4e79; }
+main { padding: 12px; max-width: 640px; margin: 0 auto; }
+.card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+h2 { font-size: 17px; margin: 0 0 10px; }
+form { display: flex; flex-direction: column; gap: 8px; }
+input, select { padding: 12px; border: 1px solid #cdd5df; border-radius: 8px; font-size: 16px; width: 100%; }
+button { padding: 12px; border: 0; border-radius: 8px; background: #1f4e79; color: #fff; font-size: 16px; cursor: pointer; margin-top: 4px; }
+button:disabled { opacity: .6; }
+button.ghost { background: transparent; color: #1f4e79; border: 1px solid #1f4e79; }
+ul { padding: 0; margin: 0; }
+.lista li, .item { list-style: none; padding: 10px 0; border-bottom: 1px solid #eef1f5; display: flex; flex-direction: column; gap: 4px; }
+.item button { margin-top: 6px; }
+small { color: #5b6573; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.check input { width: auto; margin-top: 4px; }
+.pdf { width: 100%; height: 55vh; border: 1px solid #dde3ea; border-radius: 8px; }
+.ok { color: #1e7b34; font-weight: 600; }
+.hidden { display: none; }
+.toast { position: fixed; bottom: 16px; left: 16px; right: 16px; background: #1d2330; color: #fff; padding: 12px; border-radius: 8px; text-align: center; z-index: 9; }
