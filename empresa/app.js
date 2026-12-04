@@ -439,7 +439,28 @@ function imagemComoPng(dataUrl) {
       const c = document.createElement('canvas');
       c.width = img.naturalWidth;
       c.height = img.naturalHeight;
-      c.getContext('2d').drawImage(img, 0, 0);
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+
+      // Se a imagem tem fundo opaco (foto do papel), separa a tinta do papel e deixa o fundo transparente
+      const dados = ctx.getImageData(0, 0, c.width, c.height);
+      const p = dados.data;
+      const total = p.length / 4;
+      let transparentes = 0;
+      for (let j = 0; j < total; j++) if (p[j * 4 + 3] < 128) transparentes++;
+      if (transparentes < total * 0.05) {
+        const lum = new Float32Array(total);
+        for (let j = 0; j < total; j++) {
+          lum[j] = 0.299 * p[j * 4] + 0.587 * p[j * 4 + 1] + 0.114 * p[j * 4 + 2];
+        }
+        const papel = Float32Array.from(lum).sort()[Math.floor(total * 0.9)];
+        const limite = papel - 45;
+        for (let j = 0; j < total; j++) {
+          const alpha = Math.max(0, Math.min(255, ((limite + 25 - lum[j]) * 255) / 50));
+          p[j * 4] = 29; p[j * 4 + 1] = 29; p[j * 4 + 2] = 35; p[j * 4 + 3] = alpha;
+        }
+        ctx.putImageData(dados, 0, 0);
+      }
       c.toBlob((blob) => {
         if (!blob) return reject(new Error('não consegui converter a assinatura'));
         blob.arrayBuffer().then(resolve, reject);
@@ -475,7 +496,7 @@ async function baixarAssinado(c) {
       }
     }
     const proporcao = imagem ? imagem.width / imagem.height : 3;
-    const altura = Math.min(40, 170 / proporcao);
+    const altura = Math.min(26, 130 / proporcao);
     const largura = altura * proporcao;
     const dataAssinatura = new Date(a.assinado_em).toLocaleDateString('pt-BR');
 
