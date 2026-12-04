@@ -215,3 +215,14 @@ button { height: 38px; font-size: 13.5px; padding: 0 14px; }
   .menu-lateral { width: auto; top: auto; }
   .menu-item { height: 50px; }
 }
+
+/* ===== Barra lateral: só ícones, bem fina ===== */
+.menu-lateral { width: 64px; top: 60px; padding: 4px; gap: 4px; align-self: flex-start; height: auto; }
+.menu-item { height: 46px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+.menu-item .ico svg { width: 20px; height: 20px; }
+.menu-item span { font-size: 0; }
+.menu-item:hover::after {
+  content: attr(title); position: absolute; left: 70px; background: var(--texto); color: #fff;
+  font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none;
+}
+.menu-item { position: relative; }
