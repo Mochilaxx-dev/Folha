@@ -687,7 +687,6 @@ function renderFicha() {
     return `<li><b>${h(c.competencia)}</b>
       <small>✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}</small>
       <div class="botoes-assinatura">
-        <button class="ghost" data-ficha-ver="${c.id}">Ver PDF</button>
         <button data-ficha-assinado="${c.id}">Baixar assinado</button>
       </div></li>`;
   }).join('') : '<li>Nenhum contracheque assinado ainda.</li>';
@@ -715,7 +714,6 @@ function renderFicha() {
     const b = e.target.closest('button');
     if (!b) return;
     const pegar = (attr) => contrachequesCache.find((x) => x.id === b.dataset[attr]);
-    if (b.dataset.fichaVer) return abrirPdf(pegar('fichaVer'));
     if (b.dataset.fichaPdf) return baixarPdf(pegar('fichaPdf'));
     if (b.dataset.fichaAssinado) return baixarAssinado(pegar('fichaAssinado'));
   };
