@@ -388,7 +388,32 @@ async function baixarPdf(c) {
   salvarNoPc(blob, `contracheque_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.pdf`);
 }
 
-// Gera o contracheque com a assinatura aplicada na última página
+// ---------- CONTRACHEQUE ASSINADO (no campo "ASSINATURA DO FUNCIONÁRIO") ----------
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+}
+
+const semAcento = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+
+// Procura o rótulo "ASSINATURA DO FUNCIONÁRIO" (da última página para a primeira) e o campo DATA ao lado
+async function acharCampoAssinatura(bytes) {
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+  for (let n = doc.numPages; n >= 1; n--) {
+    const pagina = await doc.getPage(n);
+    const { items } = await pagina.getTextContent();
+    const textos = items.map((it) => ({ texto: semAcento(it.str).trim(), x: it.transform[4], y: it.transform[5] }));
+    const rotulo = textos.filter((t) => t.texto.includes('ASSINATURA DO FUNCION')).pop();
+    if (rotulo) {
+      const data = textos
+        .filter((t) => t.texto === 'DATA' && t.x < rotulo.x && Math.abs(t.y - rotulo.y) < 40)
+        .sort((p, q) => Math.abs(p.y - rotulo.y) - Math.abs(q.y - rotulo.y))[0];
+      return { pagina: n - 1, assinatura: rotulo, data };
+    }
+  }
+  return null;
+}
+
 async function baixarAssinado(c) {
   const a = c.assinaturas?.[0];
   if (!a) return toast('Este contracheque ainda não foi assinado');
@@ -397,29 +422,30 @@ async function baixarAssinado(c) {
     if (error) throw error;
     const bytes = await (await fetch(s.signedUrl)).arrayBuffer();
 
-    const pdf = await PDFLib.PDFDocument.load(bytes);
-    const pagina = pdf.getPage(pdf.getPageCount() - 1);
-    const { width } = pagina.getSize();
+    const campo = await acharCampoAssinatura(bytes);
+    const pdf = await PDFLib.PDFDocument.load(bytes.slice(0));
     const fonte = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
-
-    // Assinatura desenhada, no canto inferior direito
     const imagem = await pdf.embedPng(await (await fetch(a.imagem_assinatura)).arrayBuffer());
-    const larg = 140;
-    const alt = (imagem.height * larg) / imagem.width;
-    const x = width - 50 - larg;
-    const y = 70;
-    pagina.drawImage(imagem, { x, y, width: larg, height: alt });
-    pagina.drawLine({ start: { x: x - 10, y: y - 4 }, end: { x: x + larg + 10, y: y - 4 }, thickness: 0.7 });
+    const proporcao = imagem.width / imagem.height;
+    const altura = Math.min(40, 170 / proporcao);
+    const largura = altura * proporcao;
+    const dataAssinatura = new Date(a.assinado_em).toLocaleDateString('pt-BR');
 
-    // Dados da assinatura, abaixo da linha
-    const linhas = [
-      `Assinado eletronicamente por ${a.nome_digitado}`,
-      `Data e hora: ${dt(a.assinado_em)}`,
-      `Codigo SHA-256 do arquivo: ${c.sha256}`,
-    ];
-    linhas.forEach((texto, i) => {
-      pagina.drawText(texto, { x: 40, y: y - 20 - i * 12, size: i === 2 ? 6.5 : 8, font: fonte });
-    });
+    if (campo) {
+      // Assinatura logo acima da linha, e data no campo DATA
+      const pagina = pdf.getPage(campo.pagina);
+      pagina.drawImage(imagem, { x: campo.assinatura.x + 5, y: campo.assinatura.y + 6, width: largura, height: altura });
+      if (campo.data) {
+        pagina.drawText(dataAssinatura, { x: campo.data.x - 6, y: campo.data.y + 10, size: 9, font: fonte });
+      }
+    } else {
+      // Não achou o rótulo: coloca no canto inferior direito da última página e avisa
+      const pagina = pdf.getPage(pdf.getPageCount() - 1);
+      const { width } = pagina.getSize();
+      pagina.drawImage(imagem, { x: width - 50 - largura, y: 70, width: largura, height: altura });
+      pagina.drawText(`Assinado eletronicamente por ${a.nome_digitado} em ${dataAssinatura}`, { x: 40, y: 56, size: 8, font: fonte });
+      toast('Não encontrei o campo "ASSINATURA DO FUNCIONÁRIO" neste PDF. Coloquei a assinatura no canto.');
+    }
 
     const out = await pdf.save();
     salvarNoPc(new Blob([out], { type: 'application/pdf' }),
