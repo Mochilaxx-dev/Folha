@@ -153,10 +153,11 @@ async function telaPainel() {
             <h2>Folha de ponto</h2>
             <p><small>Gera o PDF do mês com os dias, feriados e fins de semana já marcados. Imprima ou envie para assinatura.</small></p>
             <form id="form-ponto">
-              <input name="nome" placeholder="Nome do funcionário" required>
-              <input name="cpf" placeholder="CPF" inputmode="numeric">
-              <input name="matricula" placeholder="Matrícula">
-              <input name="cargo" placeholder="Cargo / função">
+              <select name="funcionario" id="ponto-func"></select>
+              <input name="nome" placeholder="Nome do funcionário" readonly>
+              <input name="cpf" placeholder="CPF" readonly>
+              <input name="matricula" placeholder="Matrícula" readonly>
+              <input name="cargo" placeholder="Cargo / função" readonly>
               <input name="jornada" placeholder="Jornada (ex.: 08h às 17h, seg. a sex.)">
               <input name="mes" type="month" required>
               <textarea name="feriados" rows="3" placeholder="Feriados da cidade, um por linha (ex.: 15/08 - Aniversário da cidade)" style="font:inherit;padding:10px 14px;border:1px solid #d0d5e0;border-radius:10px"></textarea>
@@ -183,6 +184,8 @@ async function telaPainel() {
   $('#arquivo-import').onchange = lerPlanilha;
   $('#upload').onsubmit = enviarContracheque;
   $('#form-ponto').onsubmit = gerarPontoPdf;
+  $('#ponto-func').onchange = preencherPonto;
+  preencherPonto();
   await carregarFuncionarios();
   await carregarContracheques();
 }
@@ -206,6 +209,19 @@ async function carregarFuncionarios() {
 
   $('#sel-func').innerHTML = data.map((f) =>
     `<option value="${f.id}">${h(f.nome)}</option>`).join('');
+  $('#ponto-func').innerHTML = '<option value="">Todos os funcionários</option>' + data.map((f) =>
+    `<option value="${f.id}">${h(f.nome)}</option>`).join('');
+  preencherPonto();
+}
+
+// Preenche nome, CPF, matrícula e cargo a partir do cadastro
+function preencherPonto() {
+  const f = funcionarios.find((x) => x.id === $('#ponto-func').value);
+  const form = $('#form-ponto');
+  form.nome.value = f ? f.nome : '';
+  form.cpf.value = f ? f.cpf : '';
+  form.matricula.value = f ? (f.matricula || '') : '';
+  form.cargo.value = f ? (f.funcao || '') : '';
 }
 
 async function adicionarFuncionario(e) {
@@ -611,15 +627,25 @@ async function gerarPontoPdf(e) {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
   const [ano, mes] = f.mes.split('-').map(Number);
+  const feriadosExtras = pontoLerFeriadosExtras(f.feriados);
+  // Sem funcionário escolhido: gera uma folha para cada um dos cadastrados
+  const alvos = f.funcionario
+    ? funcionarios.filter((x) => x.id === f.funcionario)
+    : funcionarios;
+  if (!alvos.length) return toast('Nenhum funcionário cadastrado.');
   try {
-    const bytes = await gerarFolhaPonto({
-      empresa: 'DRG Contábil', nome: f.nome, cpf: f.cpf, matricula: f.matricula,
-      cargo: f.cargo, jornada: f.jornada, ano, mes,
-      feriadosExtras: pontoLerFeriadosExtras(f.feriados),
-    });
-    salvarNoPc(new Blob([bytes], { type: 'application/pdf' }),
-      `ponto_${nomeSeguro(f.nome)}_${f.mes}.pdf`);
-    toast('Folha de ponto gerada.');
+    for (const x of alvos) {
+      const bytes = await gerarFolhaPonto({
+        empresa: 'DRG Contábil', nome: x.nome, cpf: x.cpf, matricula: x.matricula,
+        cargo: x.funcao, jornada: f.jornada, ano, mes, feriadosExtras,
+      });
+      salvarNoPc(new Blob([bytes], { type: 'application/pdf' }),
+        `ponto_${nomeSeguro(x.nome)}_${f.mes}.pdf`);
+      if (alvos.length > 1) await new Promise((r) => setTimeout(r, 400));
+    }
+    toast(alvos.length > 1
+      ? `${alvos.length} folhas de ponto geradas.`
+      : 'Folha de ponto gerada.');
   } catch (err) {
     toast('Não foi possível gerar a folha: ' + err.message);
   }
