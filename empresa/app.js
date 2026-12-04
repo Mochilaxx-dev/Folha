@@ -211,7 +211,7 @@ async function enviarContracheque(e) {
 
 async function carregarContracheques() {
   const { data, error } = await sb.from('contracheques')
-    .select('id, competencia, arquivo_path, funcionario:funcionarios(nome), assinaturas(assinado_em, nome_digitado, imagem_assinatura)')
+    .select('id, competencia, arquivo_path, sha256, funcionario:funcionarios(nome), assinaturas(assinado_em, nome_digitado, imagem_assinatura)')
     .eq('empresa_id', empresa.id)
     .order('competencia', { ascending: false });
   if (error) return toast(error.message);
@@ -226,10 +226,20 @@ async function carregarContracheques() {
         <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
         <small>${status}</small>
         ${a?.imagem_assinatura ? `<img class="assinatura-img" src="${a.imagem_assinatura}" alt="Assinatura desenhada">` : ''}
-        <button class="ghost" data-ver="${i}">Ver PDF</button>
+        <div class="botoes-assinatura">
+          <button class="ghost" data-ver="${i}">Ver PDF</button>
+          <button class="ghost" data-pdf="${i}">Baixar PDF</button>
+          ${a ? `<button class="ghost" data-comp="${i}">Baixar comprovante</button>` : ''}
+        </div>
       </div>`;
   }).join('') || '<p>Nenhum contracheque enviado ainda.</p>';
 
+  document.querySelectorAll('[data-pdf]').forEach((b) => {
+    b.onclick = () => baixarPdf(data[+b.dataset.pdf]);
+  });
+  document.querySelectorAll('[data-comp]').forEach((b) => {
+    b.onclick = () => baixarComprovante(data[+b.dataset.comp]);
+  });
   document.querySelectorAll('[data-ver]').forEach((b) => {
     b.onclick = async () => {
       const c = data[+b.dataset.ver];
@@ -354,6 +364,50 @@ function baixarModelo() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Funcionarios');
   XLSX.writeFile(wb, 'modelo-funcionarios.xlsx');
+}
+
+// ---------- DOWNLOAD PARA O PC ----------
+
+const nomeSeguro = (t) => String(t ?? '')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '_');
+
+function salvarNoPc(blob, nomeArquivo) {
+  const url = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement('a'), { href: url, download: nomeArquivo });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Baixa o contracheque original (PDF), exatamente como foi enviado
+async function baixarPdf(c) {
+  const { data: s, error } = await sb.storage.from('contracheques').createSignedUrl(c.arquivo_path, 120);
+  if (error) return toast(error.message);
+  const blob = await (await fetch(s.signedUrl)).blob();
+  salvarNoPc(blob, `contracheque_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.pdf`);
+}
+
+// Comprovante da assinatura: nome, data, assinatura desenhada e código do PDF (abre no navegador e imprime)
+function baixarComprovante(c) {
+  const a = c.assinaturas?.[0];
+  if (!a) return toast('Este contracheque ainda não foi assinado');
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Comprovante de assinatura</title></head>
+<body style="font-family:Arial,sans-serif;max-width:720px;margin:40px auto;color:#1d2330;line-height:1.5">
+  <h2 style="color:#3d2a94">Comprovante de assinatura de contracheque</h2>
+  <p><b>Empresa:</b> ${h(empresa.nome)} · CNPJ ${h(empresa.cnpj)}</p>
+  <p><b>Funcionário:</b> ${h(c.funcionario?.nome)}</p>
+  <p><b>Competência:</b> ${h(c.competencia)}</p>
+  <p><b>Assinado por:</b> ${h(a.nome_digitado)}</p>
+  <p><b>Data e hora:</b> ${dt(a.assinado_em)}</p>
+  <p><b>Assinatura:</b><br><img src="${h(a.imagem_assinatura)}" alt="Assinatura" style="height:90px;border:1px solid #ddd;padding:4px;background:#fff"></p>
+  <p><b>Código SHA-256 do contracheque (PDF):</b><br><code style="word-break:break-all">${h(c.sha256)}</code></p>
+  <hr>
+  <p style="font-size:12px;color:#5b6573">Assinatura eletrônica simples. O contracheque original (PDF) não foi alterado. O código acima permite conferir que o arquivo é o mesmo que foi assinado.</p>
+</body></html>`;
+  salvarNoPc(new Blob([html], { type: 'text/html;charset=utf-8' }),
+    `comprovante_${nomeSeguro(c.funcionario?.nome)}_${c.competencia}.html`);
 }
 
 init();
