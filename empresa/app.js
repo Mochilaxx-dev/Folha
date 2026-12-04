@@ -679,18 +679,18 @@ function renderFicha() {
   if (!sel || !sel.value) { $('#ficha-detalhe').innerHTML = ''; return; }
   const f = funcionarios.find((x) => x.id === sel.value);
   if (!f) return;
-  const ccs = contrachequesCache.filter((c) => c.funcionario_id === f.id);
   const assinaturaDe = (c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
+  // Na ficha só aparecem os contracheques já assinados
+  const ccs = contrachequesCache.filter((c) => c.funcionario_id === f.id && assinaturaDe(c));
   const linhasCc = ccs.length ? ccs.map((c) => {
     const a = assinaturaDe(c);
     return `<li><b>${h(c.competencia)}</b>
-      <small>${a ? `✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}` : '⏳ Aguardando assinatura'}</small>
+      <small>✅ Assinado por ${h(a.nome_digitado)} em ${dt(a.assinado_em)}</small>
       <div class="botoes-assinatura">
         <button class="ghost" data-ficha-ver="${c.id}">Ver PDF</button>
-        <button class="ghost" data-ficha-pdf="${c.id}">Baixar PDF</button>
-        ${a ? `<button data-ficha-assinado="${c.id}">Baixar assinado</button>` : ''}
+        <button data-ficha-assinado="${c.id}">Baixar assinado</button>
       </div></li>`;
-  }).join('') : '<li>Nenhum contracheque enviado.</li>';
+  }).join('') : '<li>Nenhum contracheque assinado ainda.</li>';
 
   $('#ficha-detalhe').innerHTML = `
     <section class="card">
@@ -703,7 +703,7 @@ function renderFicha() {
       </div>
     </section>
     <section class="card">
-      <h2>Contracheques (${ccs.length})</h2>
+      <h2>Contracheques assinados (${ccs.length})</h2>
       <ul class="lista">${linhasCc}</ul>
     </section>
     <section class="card">
