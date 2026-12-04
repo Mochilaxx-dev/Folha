@@ -1,23 +1,62 @@
+/* Cores da marca DRG Contábil (tiradas da logo) */
+:root {
+  --cor: #3d2a94;
+  --cor-escura: #2a1d6b;
+  --cor-clara: #ece9f7;
+  --fundo: #f4f3fa;
+  --texto: #1d2330;
+  --cinza: #5b6573;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f3f5f8; color: #1d2330; }
-header { background: #1f4e79; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
-header h1 { font-size: 18px; margin: 0; }
-header button { width: auto; padding: 8px 12px; background: #fff; color: #1f4e79; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--texto); }
+
+/* Topo do app */
+header {
+  background: #fff; color: var(--cor); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 8px rgba(61, 42, 148, .12);
+}
+header .marca { display: flex; align-items: center; gap: 10px; }
+header .marca img { height: 40px; width: auto; border-radius: 6px; }
+header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+header button { width: auto; padding: 8px 14px; background: var(--cor); color: #fff; font-size: 14px; margin: 0; }
+
 main { padding: 12px; max-width: 640px; margin: 0 auto; }
-.card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-h2 { font-size: 17px; margin: 0 0 10px; }
-form { display: flex; flex-direction: column; gap: 8px; }
-input, select { padding: 12px; border: 1px solid #cdd5df; border-radius: 8px; font-size: 16px; width: 100%; }
-button { padding: 12px; border: 0; border-radius: 8px; background: #1f4e79; color: #fff; font-size: 16px; cursor: pointer; margin-top: 4px; }
-button:disabled { opacity: .6; }
-button.ghost { background: transparent; color: #1f4e79; border: 1px solid #1f4e79; }
+
+/* Tela de login */
+.login { text-align: center; padding: 28px 22px 22px; margin-top: 20px; border-radius: 18px; box-shadow: 0 10px 30px rgba(61, 42, 148, .15); }
+.login img.logo { width: 180px; max-width: 65%; height: auto; margin: 0 auto 6px; display: block; }
+.login h2 { color: var(--cor-escura); font-size: 18px; margin: 6px 0 4px; }
+.login .sub { color: var(--cinza); font-size: 14px; margin: 0 0 18px; }
+.login form { text-align: left; }
+.login .link { margin-top: 12px; }
+.login .dica { text-align: left; margin-top: 14px; }
+
+.card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+h2 { font-size: 17px; margin: 0 0 10px; color: var(--cor-escura); }
+form { display: flex; flex-direction: column; gap: 10px; }
+
+input, select {
+  padding: 13px 14px; border: 1px solid #d5d1e6; border-radius: 10px; font-size: 16px; width: 100%; background: #fff;
+}
+input:focus, select:focus { outline: none; border-color: var(--cor); box-shadow: 0 0 0 3px rgba(61, 42, 148, .15); }
+
+button {
+  padding: 13px; border: 0; border-radius: 10px; background: var(--cor); color: #fff; font-size: 16px; font-weight: 600;
+  cursor: pointer; margin-top: 4px; transition: background .15s;
+}
+button:hover { background: var(--cor-escura); }
+button:disabled { opacity: .6; cursor: default; }
+button.ghost { background: transparent; color: var(--cor); border: 1px solid var(--cor); }
+button.ghost:hover { background: var(--cor-clara); }
+
 ul { padding: 0; margin: 0; }
-.lista li, .item { list-style: none; padding: 10px 0; border-bottom: 1px solid #eef1f5; display: flex; flex-direction: column; gap: 4px; }
+.lista li, .item { list-style: none; padding: 12px 0; border-bottom: 1px solid #eeecf5; display: flex; flex-direction: column; gap: 4px; }
 .item button { margin-top: 6px; }
-small { color: #5b6573; }
+small { color: var(--cinza); }
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
 .check input { width: auto; margin-top: 4px; }
-.pdf { width: 100%; height: 55vh; border: 1px solid #dde3ea; border-radius: 8px; }
+.pdf { width: 100%; height: 55vh; border: 1px solid #dde3ea; border-radius: 10px; }
 .ok { color: #1e7b34; font-weight: 600; }
 .hidden { display: none; }
-.toast { position: fixed; bottom: 16px; left: 16px; right: 16px; background: #1d2330; color: #fff; padding: 12px; border-radius: 8px; text-align: center; z-index: 9; }
+.toast { position: fixed; bottom: 16px; left: 16px; right: 16px; background: var(--cor-escura); color: #fff; padding: 13px; border-radius: 10px; text-align: center; z-index: 9; }

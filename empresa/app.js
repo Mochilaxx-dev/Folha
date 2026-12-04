@@ -25,8 +25,10 @@ async function init() {
 
 function telaLogin() {
   $('#app').innerHTML = `
-    <section class="card">
-      <h2>Entrar — empresa</h2>
+    <section class="card login">
+      <img class="logo" src="../shared/logo.jpg" alt="DRG Contábil">
+      <h2>Área da empresa</h2>
+      <p class="sub">Entre para gerenciar seus funcionários e contracheques</p>
       <form id="f">
         <input name="email" type="email" placeholder="E-mail" required>
         <input name="senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" required>

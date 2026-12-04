@@ -37,8 +37,10 @@ async function init() {
 
 function telaLogin() {
   $('#app').innerHTML = `
-    <section class="card">
-      <h2>Entrar — funcionário</h2>
+    <section class="card login">
+      <img class="logo" src="../shared/logo.jpg" alt="DRG Contábil">
+      <h2>Olá! Entre na sua folha</h2>
+      <p class="sub">Use seu CPF para acessar seus contracheques</p>
       <form id="f">
         <input name="cpf" inputmode="numeric" placeholder="CPF (somente números)" required>
         <input name="senha" type="password" placeholder="Senha" required>
