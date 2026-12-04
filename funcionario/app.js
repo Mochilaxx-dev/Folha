@@ -155,17 +155,65 @@ async function abrirContracheque(c) {
         : `<form id="form-assinar">
              <label class="check"><input type="checkbox" required> Confirmo que recebi e conferi este contracheque.</label>
              <input name="nome" value="${h(funcionario.nome)}" placeholder="Seu nome completo" required>
+             <p><small>Desenhe sua assinatura no quadro abaixo, com o dedo ou o mouse:</small></p>
+             <canvas id="assinatura"></canvas>
+             <button type="button" class="ghost" id="limpar">Limpar assinatura</button>
              <button>Assinar contracheque</button>
            </form>`}
     </section>`;
 
   $('#voltar').onclick = telaFolha;
-  if (!a) $('#form-assinar').onsubmit = (e) => assinar(e, c);
+  if (!a) {
+    setupAssinatura();
+    $('#form-assinar').onsubmit = (e) => assinar(e, c);
+  }
+}
+
+// Desenho da assinatura na tela (funciona com dedo e mouse)
+let assinaturaDesenhada = false;
+function setupAssinatura() {
+  const canvas = $('#assinatura');
+  const ctx = canvas.getContext('2d');
+  const r = canvas.getBoundingClientRect();
+  const escala = window.devicePixelRatio || 1;
+  canvas.width = r.width * escala;
+  canvas.height = r.height * escala;
+  ctx.scale(escala, escala);
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#1d2330';
+  assinaturaDesenhada = false;
+
+  let desenhando = false;
+  const ponto = (e) => {
+    const b = canvas.getBoundingClientRect();
+    return { x: e.clientX - b.left, y: e.clientY - b.top };
+  };
+  canvas.onpointerdown = (e) => {
+    desenhando = true;
+    assinaturaDesenhada = true;
+    canvas.setPointerCapture(e.pointerId);
+    const p = ponto(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  canvas.onpointermove = (e) => {
+    if (!desenhando) return;
+    const p = ponto(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { desenhando = false; };
+  $('#limpar').onclick = () => {
+    ctx.clearRect(0, 0, r.width, r.height);
+    assinaturaDesenhada = false;
+  };
 }
 
 async function assinar(e, c) {
   e.preventDefault();
   const nome = new FormData(e.target).get('nome').trim();
+  if (!assinaturaDesenhada) return toast('Desenhe sua assinatura no quadro antes de assinar');
   const btn = e.target.querySelector('button');
   btn.disabled = true;
   btn.textContent = 'Assinando...';
@@ -185,6 +233,7 @@ async function assinar(e, c) {
       nome_digitado: nome,
       sha256_documento: hash,
       user_agent: navigator.userAgent.slice(0, 300),
+      imagem_assinatura: $('#assinatura').toDataURL('image/png'),
     });
     if (error) throw error;
 

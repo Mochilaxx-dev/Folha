@@ -211,7 +211,7 @@ async function enviarContracheque(e) {
 
 async function carregarContracheques() {
   const { data, error } = await sb.from('contracheques')
-    .select('id, competencia, arquivo_path, funcionario:funcionarios(nome), assinaturas(assinado_em, nome_digitado)')
+    .select('id, competencia, arquivo_path, funcionario:funcionarios(nome), assinaturas(assinado_em, nome_digitado, imagem_assinatura)')
     .eq('empresa_id', empresa.id)
     .order('competencia', { ascending: false });
   if (error) return toast(error.message);
@@ -225,6 +225,7 @@ async function carregarContracheques() {
       <div class="item">
         <b>${h(c.funcionario?.nome)} — ${h(c.competencia)}</b>
         <small>${status}</small>
+        ${a?.imagem_assinatura ? `<img class="assinatura-img" src="${a.imagem_assinatura}" alt="Assinatura desenhada">` : ''}
         <button class="ghost" data-ver="${i}">Ver PDF</button>
       </div>`;
   }).join('') || '<p>Nenhum contracheque enviado ainda.</p>';
