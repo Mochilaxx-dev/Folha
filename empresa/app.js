@@ -414,6 +414,25 @@ async function acharCampoAssinatura(bytes) {
   return null;
 }
 
+// Regrava a assinatura como PNG limpo, para o PDF aceitar qualquer formato salvo
+function imagemComoPng(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob((blob) => {
+        if (!blob) return reject(new Error('não consegui converter a assinatura'));
+        blob.arrayBuffer().then(resolve, reject);
+      }, 'image/png');
+    };
+    img.onerror = () => reject(new Error('a assinatura salva está em formato inválido'));
+    img.src = dataUrl;
+  });
+}
+
 async function baixarAssinado(c) {
   const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
   if (!a) return toast('Este contracheque ainda não foi assinado');
@@ -429,7 +448,7 @@ async function baixarAssinado(c) {
     });
     const pdf = await PDFLib.PDFDocument.load(bytes.slice(0));
     const fonte = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
-    const imagem = await pdf.embedPng(await (await fetch(a.imagem_assinatura)).arrayBuffer());
+    const imagem = await pdf.embedPng(await imagemComoPng(a.imagem_assinatura));
     const proporcao = imagem.width / imagem.height;
     const altura = Math.min(40, 170 / proporcao);
     const largura = altura * proporcao;
