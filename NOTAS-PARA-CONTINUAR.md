@@ -41,6 +41,7 @@ Se alguma função "não existe" no app (erro de schema cache), a migração cor
 - Anular assinatura **não apaga**: move para `assinaturas_anuladas` com motivo (preserva prova).
 - Senha inicial do funcionário é o CPF, com troca obrigatória no primeiro acesso (decisão da empresa; risco aceito).
 - Empresa e funcionário têm **sessões separadas** (`storageKey` diferente em `shared/common.js`).
+- **Sem Play Store nem App Store** (decisão de 2026-12-07, para não pagar taxa). O app continua como site instalável (PWA): no Android, Chrome → "Adicionar à tela inicial"/"Instalar app"; no iPhone, Safari → Compartilhar → "Adicionar à Tela de Início".
 
 ## Pontos de atenção técnicos
 - Supabase devolve `assinaturas` como **objeto** (não lista) por causa da restrição única em `contracheque_id`. O código aceita os dois formatos.
@@ -65,6 +66,6 @@ Pendente:
 4. **Conferir a barra lateral no celular** com Ctrl+F5 / reabrir o site.
 5. **Ícones PNG** 192 e 512 para instalação no Android e para a loja.
 6. **Função dos funcionários:** conferir no cadastro quem está sem função. O Supabase MCP não conectou nesta sessão; a consulta pode ser feita no SQL Editor (`select nome, cpf, matricula, funcao from funcionarios order by nome;`).
-7. **App na loja (opcional):** o funcionário pode virar app na Play Store (taxa única ~US$ 25) mantendo o site como fonte; iPhone exige App Store (~US$ 99/ano e Mac) ou instalação pelo Safari.
+7. ~~App na loja~~ — descartado em 2026-12-07: fica só como site instalável (ver "Decisões já tomadas").
 
 Prazo de entrega: 01/01/2027.
