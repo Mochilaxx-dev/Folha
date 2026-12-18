@@ -112,7 +112,11 @@ async function telaPainel() {
             <form id="novo-func">
               <input name="nome" placeholder="Nome completo" required>
               <input name="cpf" placeholder="CPF" inputmode="numeric" required>
-              <input name="email" type="email" placeholder="E-mail (é o login do funcionário)" required>
+              <input name="email" type="email" placeholder="E-mail de contato" required>
+              <label class="rotulo">Data de nascimento</label>
+              <input name="data_nascimento" type="date" required>
+              <label class="rotulo">Data de admissão</label>
+              <input name="data_admissao" type="date">
               <input name="matricula" placeholder="Matrícula">
               <input name="funcao" placeholder="Função / cargo">
               <button>Adicionar funcionário</button>
@@ -121,7 +125,7 @@ async function telaPainel() {
 
           <section class="card">
             <h2>Importar planilha</h2>
-            <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>email</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
+            <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>email</b>, <b>data de nascimento</b> (dd/mm/aaaa, obrigatória), <b>data de admissao</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
             <button class="ghost" id="baixar-modelo">Baixar modelo</button>
             <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
             <div id="previa"></div>
@@ -307,6 +311,8 @@ async function adicionarFuncionario(e) {
     nome: v.nome.trim(),
     cpf,
     email: v.email.trim().toLowerCase(),
+    data_nascimento: v.data_nascimento,
+    data_admissao: v.data_admissao || null,
     matricula: v.matricula?.trim() || null,
     funcao: v.funcao?.trim() || null,
   });
@@ -436,6 +442,8 @@ const MAPA_COLUNAS = {
   matricula: 'matricula', funcionario: 'matricula',
   funcao: 'funcao', cargo: 'funcao', departamento: 'funcao',
   email: 'email', 'e-mail': 'email',
+  datadenascimento: 'nascimento', datanascimento: 'nascimento', nascimento: 'nascimento', dtnascimento: 'nascimento',
+  dataadmissao: 'admissao', admissao: 'admissao', dtadmissao: 'admissao',
 };
 
 // Excel costuma apagar zeros à esquerda do CPF (ex.: 01234567890 vira 1234567890)
@@ -476,15 +484,18 @@ async function lerPlanilha(e) {
         if (chave) campos[chave] = String(valor ?? '').trim();
       }
       const cpf = corrigirCpf(campos.cpf);
+      const nascimento = dpLerData(campos.nascimento);
+      const admissao = dpLerData(campos.admissao);
       let status = 'ok';
       if (/^total/i.test(campos.nome ?? '')) status = 'ignorar';   // linha de totais do sistema de folha
       else if (!campos.nome) status = 'Sem nome';
       else if (!cpfValido(cpf)) status = 'CPF inválido';
       else if (!/^\S+@\S+\.\S+$/.test(campos.email ?? '')) status = 'E-mail inválido';
+      else if (!nascimento) status = 'Data de nascimento inválida (use dd/mm/aaaa)';
       else if (jaCadastrados.has(cpf)) status = 'Já cadastrado';
       else if (vistos.has(cpf)) status = 'CPF repetido na planilha';
       vistos.add(cpf);
-      return { linha: i + 2, nome: campos.nome, cpf, email: (campos.email || '').toLowerCase(), matricula: campos.matricula || null, funcao: campos.funcao || null, status };
+      return { linha: i + 2, nome: campos.nome, cpf, email: (campos.email || '').toLowerCase(), matricula: campos.matricula || null, funcao: campos.funcao || null, nascimento, admissao, status };
     }).filter((r) => r.status !== 'ignorar');
     mostrarPrevia();
   } catch (err) {
@@ -512,7 +523,7 @@ async function confirmarImportacao() {
   $('#confirmar-import').disabled = true;
   const registros = importacao
     .filter((r) => r.status === 'ok')
-    .map((r) => ({ empresa_id: empresa.id, nome: r.nome, cpf: r.cpf, email: r.email, matricula: r.matricula, funcao: r.funcao }));
+    .map((r) => ({ empresa_id: empresa.id, nome: r.nome, cpf: r.cpf, email: r.email, matricula: r.matricula, funcao: r.funcao, data_nascimento: r.nascimento, data_admissao: r.admissao }));
 
   let erro = null;
   for (let i = 0; i < registros.length && !erro; i += 100) {
@@ -531,8 +542,8 @@ async function confirmarImportacao() {
 
 function baixarModelo() {
   const ws = XLSX.utils.aoa_to_sheet([
-    ['nome', 'cpf', 'email', 'matricula', 'funcao'],
-    ['Maria da Silva', '12345678909', 'maria@exemplo.com', '001', 'Auxiliar administrativo'],
+    ['nome', 'cpf', 'email', 'data de nascimento', 'data de admissao', 'matricula', 'funcao'],
+    ['Maria da Silva', '12345678909', 'maria@exemplo.com', '15/03/1990', '15/03/2024', '001', 'Auxiliar administrativo'],
   ]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Funcionarios');
