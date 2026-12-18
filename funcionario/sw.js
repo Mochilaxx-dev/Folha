@@ -1,7 +1,7 @@
 // Service worker: permite instalar o app e abrir a casca do app sem internet.
 // Dados do Supabase nunca são guardados em cache.
-const CACHE = 'folha-funcionario-v4';
-const ARQUIVOS = ['./', 'index.html', 'app.js', '../shared/styles.css', '../shared/config.js', '../shared/common.js'];
+const CACHE = 'folha-funcionario-v5';
+const ARQUIVOS = ['./', 'index.html', 'app.js', '../shared/styles.css', '../shared/config.js', '../shared/common.js', '../shared/dp.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)));

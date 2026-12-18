@@ -111,11 +111,166 @@ function semVinculo() {
     </section>`;
 }
 
-async function telaFolha() {
+// ---------- PAINEL DO FUNCIONÁRIO (menu com as abas) ----------
+// Tudo o que aparece aqui é cadastrado pela empresa no portal (/empresa/).
+
+const svg = (corpo) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${corpo}</svg>`;
+const ABAS = [
+  { id: 'inicio', nome: 'Início', ico: svg('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>') },
+  { id: 'contracheques', nome: 'Contracheques', ico: svg('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/>') },
+  { id: 'ferias', nome: 'Férias', ico: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') },
+  { id: 'calendario', nome: 'Calendário', ico: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>') },
+  { id: 'dados', nome: 'Meus dados', ico: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>') },
+];
+
+let abaAtual = 'inicio';
+let dados = { contracheques: [], ferias: null, avisos: null, datas: null };
+let anoCalendario = new Date().getFullYear();
+
+// Busca tudo de uma vez. Se uma tabela ainda não existe no banco (migração não rodada),
+// a aba correspondente mostra "ainda não disponível" em vez de dar erro.
+async function carregarDados() {
+  const [cc, fe, av, dc] = await Promise.all([
+    sb.from('contracheques').select('id, competencia, arquivo_path, assinaturas(assinado_em, nome_digitado)')
+      .order('competencia', { ascending: false }),
+    sb.from('ferias').select('*').order('inicio'),
+    sb.from('avisos').select('*').order('criado_em', { ascending: false }).limit(30),
+    sb.from('datas_calendario').select('*').order('data'),
+  ]);
+  if (cc.error) toast(cc.error.message);
+  dados = {
+    contracheques: cc.data || [],
+    ferias: fe.error ? null : fe.data,
+    avisos: av.error ? null : av.data,
+    datas: dc.error ? null : dc.data,
+  };
+}
+
+async function telaPainel(aba = abaAtual) {
+  abaAtual = aba;
   $('#app').innerHTML = `
+    <div class="painel">
+      <nav class="menu-lateral">
+        ${ABAS.map((a) => `<button class="menu-item" data-aba="${a.id}" title="${a.nome}"><span class="ico">${a.ico}</span>${a.nome}</button>`).join('')}
+      </nav>
+      <div class="conteudo" id="conteudo"><p><small>Carregando...</small></p></div>
+    </div>`;
+  document.querySelectorAll('[data-aba]').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.aba); });
+  marcarAba(aba);
+  await carregarDados();
+  mostrarAba(aba);
+}
+
+// Mantém o nome antigo: as telas de assinatura voltam para a aba de contracheques
+const telaFolha = () => telaPainel('contracheques');
+
+function marcarAba(aba) {
+  document.querySelectorAll('.menu-item').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
+}
+
+function mostrarAba(aba) {
+  abaAtual = aba;
+  marcarAba(aba);
+  ({ inicio: abaInicio, contracheques: abaContracheques, ferias: abaFerias, calendario: abaCalendario, dados: abaDados })[aba]();
+  window.scrollTo(0, 0);
+}
+
+const assinaturaDe = (c) => (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
+const indisponivel = '<p><small>Esta parte ainda não está disponível. Fale com o RH.</small></p>';
+
+// ---------- INÍCIO ----------
+function resumoFerias() {
+  if (dados.ferias === null || !funcionario.data_admissao) return { valor: '—', texto: 'Sem informação ainda' };
+  const prox = dpProximasFerias(dados.ferias)[0];
+  if (prox) return { valor: dpBr(prox.ini), texto: `Próximas férias (${prox.dias} dias)` };
+  const periodos = dpPeriodosFerias(funcionario.data_admissao, dados.ferias);
+  const vencendo = periodos.filter((p) => p.classe === 'alerta').pop();
+  if (vencendo) return { valor: dpBr(vencendo.limite), texto: vencendo.status === 'Vencidas' ? 'Férias vencidas desde' : 'Prazo para tirar férias' };
+  const disp = periodos.filter((p) => p.completo && p.saldo > 0).pop();
+  if (disp) return { valor: `${disp.saldo} dias`, texto: `Disponíveis até ${dpBr(disp.limite)}` };
+  const atual = periodos[0];
+  return atual ? { valor: dpBr(dpSomaDias(atual.fim, 1)), texto: 'Próximo direito a férias' } : { valor: '—', texto: 'Sem informação ainda' };
+}
+
+function proximaData() {
+  const hoje = dpHoje();
+  const lista = [...datasDoAno(hoje.getFullYear()), ...datasDoAno(hoje.getFullYear() + 1)];
+  return lista.find((f) => f.data >= hoje);
+}
+
+function abaInicio() {
+  const pendentes = dados.contracheques.filter((c) => !assinaturaDe(c)).length;
+  const fe = resumoFerias();
+  const fer = proximaData();
+  const primeiroNome = String(funcionario.nome || '').split(' ')[0];
+
+  $('#conteudo').innerHTML = `
     <section class="card">
-      <h2>Olá, ${h(funcionario.nome)}</h2>
-      <div id="lista"></div>
+      <h2>Olá, ${h(primeiroNome)}!</h2>
+      <p><small>Aqui você acompanha tudo do seu departamento pessoal.</small></p>
+    </section>
+    <div class="resumo">
+      <button class="cartao" data-ir="contracheques">
+        <small>Contracheques a assinar</small><b>${pendentes}</b>
+        <small>${pendentes ? 'Toque para assinar' : 'Tudo em dia'}</small>
+      </button>
+      <button class="cartao" data-ir="ferias">
+        <small>Férias</small><b>${h(fe.valor)}</b><small>${h(fe.texto)}</small>
+      </button>
+      <button class="cartao" data-ir="calendario">
+        <small>Próximo feriado</small><b>${fer ? dpBr(fer.data).slice(0, 5) : '—'}</b>
+        <small>${fer ? h(fer.nome) : ''}</small>
+      </button>
+    </div>
+    <section class="card">
+      <h2>Notícias de DP e contabilidade</h2>
+      <div id="noticias"><p><small>Carregando notícias...</small></p></div>
+    </section>
+    <section class="card">
+      <h2>Avisos da empresa</h2>
+      ${dados.avisos === null ? indisponivel : (dados.avisos.map((a) => `
+        <article class="aviso">
+          <b>${h(a.titulo)}</b>
+          <small>${dt(a.criado_em)}</small>
+          <p>${h(a.texto)}</p>
+        </article>`).join('') || '<p><small>Nenhum aviso no momento.</small></p>')}
+    </section>`;
+  document.querySelectorAll('[data-ir]').forEach((b) => { b.onclick = () => mostrarAba(b.dataset.ir); });
+  carregarNoticias();
+}
+
+// Notícias geradas automaticamente pelo robô (shared/noticias.json, atualizado todo dia)
+async function carregarNoticias() {
+  const el = $('#noticias');
+  try {
+    const r = await fetch('../shared/noticias.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error();
+    const { itens = [] } = await r.json();
+    el.innerHTML = itens.slice(0, 15).map((n) => `
+      <article class="aviso">
+        <a href="${h(n.link)}" target="_blank" rel="noopener"><b>${h(n.titulo)}</b></a>
+        <small>${h(n.fonte)} · ${dpBr(n.data.slice(0, 10))}${n.categoria ? ' · ' + h(n.categoria) : ''}</small>
+      </article>`).join('') || '<p><small>Nenhuma notícia no momento.</small></p>';
+  } catch {
+    el.innerHTML = '<p><small>Não foi possível carregar as notícias agora.</small></p>';
+  }
+}
+
+// ---------- CONTRACHEQUES ----------
+function abaContracheques() {
+  const lista = dados.contracheques;
+  $('#conteudo').innerHTML = `
+    <section class="card">
+      <h2>Meus contracheques</h2>
+      ${lista.map((c, i) => {
+        const a = assinaturaDe(c);
+        return `
+          <div class="item">
+            <b>Competência ${h(c.competencia)}</b>
+            <small>${a ? '<span class="selo ok">Assinado</span> em ' + dt(a.assinado_em) : '<span class="selo espera">Pendente de assinatura</span>'}</small>
+            <button class="${a ? 'ghost' : ''}" data-i="${i}">${a ? 'Ver contracheque' : 'Ver e assinar'}</button>
+          </div>`;
+      }).join('') || '<p>Nenhum contracheque disponível ainda.</p>'}
     </section>
     <section class="card">
       <h2>Minha assinatura</h2>
@@ -130,25 +285,121 @@ async function telaFolha() {
 
   $('#btn-desenhar').onclick = telaDesenharAssinatura;
   if (funcionario.assinatura_salva) $('#btn-apagar').onclick = apagarAssinaturaSalva;
-
-  const { data, error } = await sb.from('contracheques')
-    .select('id, competencia, arquivo_path, assinaturas(assinado_em, nome_digitado)')
-    .order('competencia', { ascending: false });
-  if (error) return toast(error.message);
-
-  $('#lista').innerHTML = data.map((c, i) => {
-    const a = (Array.isArray(c.assinaturas) ? c.assinaturas[0] : c.assinaturas);
-    return `
-      <div class="item">
-        <b>Competência ${h(c.competencia)}</b>
-        <small>${a ? '✅ Assinado em ' + dt(a.assinado_em) : '⏳ Pendente de assinatura'}</small>
-        <button class="${a ? 'ghost' : ''}" data-i="${i}">${a ? 'Ver contracheque' : 'Ver e assinar'}</button>
-      </div>`;
-  }).join('') || '<p>Nenhum contracheque disponível ainda.</p>';
-
   document.querySelectorAll('[data-i]').forEach((b) => {
-    b.onclick = () => abrirContracheque(data[+b.dataset.i]);
+    b.onclick = () => abrirContracheque(lista[+b.dataset.i]);
   });
+}
+
+// ---------- FÉRIAS ----------
+function abaFerias() {
+  if (dados.ferias === null) {
+    $('#conteudo').innerHTML = `<section class="card"><h2>Férias</h2>${indisponivel}</section>`;
+    return;
+  }
+  if (!funcionario.data_admissao) {
+    $('#conteudo').innerHTML = `<section class="card"><h2>Férias</h2>
+      <p><small>A empresa ainda não informou a sua data de admissão. Sem ela não dá para calcular as férias. Fale com o RH.</small></p></section>`;
+    return;
+  }
+  const proximas = dpProximasFerias(dados.ferias);
+  const periodos = dpPeriodosFerias(funcionario.data_admissao, dados.ferias);
+
+  $('#conteudo').innerHTML = `
+    <section class="card">
+      <h2>Férias marcadas</h2>
+      ${proximas.map((f) => `
+        <div class="item">
+          <b>${dpBr(f.ini)} a ${dpBr(f.fim)}</b>
+          <small>${f.dias} dias · volta ao trabalho em ${dpBr(dpSomaDias(f.fim, 1))}${f.observacao ? ' · ' + h(f.observacao) : ''}</small>
+        </div>`).join('') || '<p><small>Nenhuma férias marcada no momento.</small></p>'}
+    </section>
+    <section class="card">
+      <h2>Períodos aquisitivos</h2>
+      <p><small>Admissão em ${dpBr(funcionario.data_admissao)}. A cada 12 meses de trabalho você ganha direito a 30 dias de férias, que a empresa deve conceder nos 12 meses seguintes.</small></p>
+      ${periodos.map((p) => `
+        <div class="item">
+          <b>${dpBr(p.inicio)} a ${dpBr(p.fim)}</b>
+          <small><span class="selo ${p.classe}">${p.status}</span></small>
+          <small>${p.completo
+            ? `Prazo para tirar: até <b>${dpBr(p.limite)}</b>`
+            : `Você completa este período em ${dpBr(dpSomaDias(p.fim, 1))}`}</small>
+          <small>Direito: 30 dias · marcados: ${p.dias} · saldo: ${p.saldo}</small>
+        </div>`).join('')}
+      <p><small>Faltas sem justificativa podem reduzir os dias de férias (art. 130 da CLT). Em caso de dúvida, fale com o RH.</small></p>
+    </section>`;
+}
+
+// ---------- CALENDÁRIO ----------
+// Feriados do Rio + datas cadastradas pela empresa + as férias do funcionário
+function datasDoAno(ano) {
+  const lista = dpFeriadosRio(ano).map((f) => ({ ...f, rotulo: DP_TIPO_FERIADO[f.tipo] }));
+  for (const d of dados.datas || []) {
+    const data = dpData(d.data);
+    if (data.getFullYear() === ano) lista.push({ data, nome: d.nome, tipo: 'empresa', rotulo: 'Da empresa' });
+  }
+  return lista.sort((a, b) => a.data - b.data);
+}
+
+function abaCalendario() {
+  const hoje = dpHoje();
+  const ano = anoCalendario;
+  const lista = datasDoAno(ano);
+  const minhasFerias = dpProximasFerias(dados.ferias || [], new Date(ano, 0, 1))
+    .filter((f) => f.ini.getFullYear() === ano || f.fim.getFullYear() === ano);
+  const proxima = lista.find((f) => f.data >= hoje);
+
+  const porMes = DP_MESES.map((nome, m) => ({ nome, itens: lista.filter((f) => f.data.getMonth() === m) }))
+    .filter((m) => m.itens.length);
+
+  $('#conteudo').innerHTML = `
+    <section class="card">
+      <div class="cabecalho-ano">
+        <button class="ghost" id="ano-ant" aria-label="Ano anterior">‹</button>
+        <h2>Calendário ${ano}</h2>
+        <button class="ghost" id="ano-prox" aria-label="Próximo ano">›</button>
+      </div>
+      <p><small>Feriados da cidade do Rio de Janeiro e datas informadas pela empresa.</small></p>
+      ${minhasFerias.length ? `<div class="item"><b>Suas férias</b>${minhasFerias.map((f) =>
+        `<small><span class="selo ok">Férias</span> ${dpBr(f.ini)} a ${dpBr(f.fim)}</small>`).join('')}</div>` : ''}
+      ${porMes.map((m) => `
+        <h3 class="mes">${m.nome}</h3>
+        ${m.itens.map((f) => `
+          <div class="feriado ${f.data < hoje ? 'passado' : ''} ${f === proxima ? 'proximo' : ''}">
+            <div class="dia"><b>${String(f.data.getDate()).padStart(2, '0')}</b><small>${DP_SEMANA[f.data.getDay()].slice(0, 3)}</small></div>
+            <div><b>${h(f.nome)}</b><small><span class="selo ${f.tipo === 'facultativo' ? 'espera' : f.tipo === 'empresa' ? 'neutro' : 'ok'}">${h(f.rotulo)}</span>${f === proxima ? ' Próximo' : ''}</small></div>
+          </div>`).join('')}`).join('')}
+      <p><small>Ponto facultativo: a empresa decide se haverá expediente. Confirme sempre com o RH.</small></p>
+    </section>`;
+  $('#ano-ant').onclick = () => { anoCalendario--; abaCalendario(); };
+  $('#ano-prox').onclick = () => { anoCalendario++; abaCalendario(); };
+}
+
+// ---------- MEUS DADOS ----------
+function abaDados() {
+  const f = funcionario;
+  const campo = (rotulo, valor) => `<div><small>${rotulo}</small><b>${h(valor || '—')}</b></div>`;
+  $('#conteudo').innerHTML = `
+    <section class="card">
+      <h2>${h(f.nome)}</h2>
+      <div class="ficha-grade">
+        ${campo('Empresa', f.empresa?.nome)}
+        ${campo('CPF', f.cpf)}
+        ${campo('Matrícula', f.matricula)}
+        ${campo('Função / cargo', f.funcao)}
+        ${campo('Departamento', f.departamento)}
+        ${campo('Data de admissão', f.data_admissao && dpBr(f.data_admissao))}
+        ${campo('Data de nascimento', f.data_nascimento && dpBr(f.data_nascimento))}
+        ${campo('RG', f.rg)}
+        ${campo('PIS', f.pis)}
+        ${campo('CTPS', f.ctps)}
+        ${campo('Telefone', f.telefone)}
+        ${campo('E-mail', f.email && !String(f.email).endsWith('@folha.app') ? f.email : '')}
+        ${campo('Endereço', f.endereco)}
+      </div>
+    </section>
+    <section class="card">
+      <p><small>Algum dado errado? Peça ao RH para corrigir. Seus dados são cadastrados pela empresa.</small></p>
+    </section>`;
 }
 
 async function abrirContracheque(c) {

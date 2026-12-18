@@ -1,0 +1,31 @@
+name: Atualizar notícias de DP e contabilidade
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # todo dia às 08:00 (horário de Brasília)
+  workflow_dispatch:        # permite rodar na mão, pela aba Actions
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Buscar notícias
+        run: node scripts/atualizar-noticias.mjs
+      - name: Gravar se mudou
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shared/noticias.json
+          if git diff --cached --quiet; then
+            echo "Sem novidades."
+          else
+            git commit -m "Atualiza notícias de DP e contabilidade"
+            git push
+          fi

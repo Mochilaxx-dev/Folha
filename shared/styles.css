@@ -268,3 +268,23 @@ button { height: 38px; font-size: 13.5px; padding: 0 14px; }
   .menu-item.ativa { background: var(--cor); color: #fff; }
   .menu-item:hover::after { display: none; }
 }
+
+/* ===== Meu DP: painel do funcionário ===== */
+.resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.cartao { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: var(--card); color: var(--texto); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px; box-shadow: var(--sombra); }
+.cartao:hover { background: var(--cor-suave); color: var(--texto); }
+.cartao b { font-size: 20px; color: var(--cor-forte); }
+.aviso { border-top: 1px solid var(--borda); padding: 12px 0; }
+.aviso p { margin: 6px 0 0; }
+.cabecalho-ano { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cabecalho-ano h2 { margin: 0; }
+.cabecalho-ano button { width: auto; padding: 4px 14px; font-size: 20px; }
+h3.mes { font-size: 14px; color: var(--cinza); text-transform: uppercase; letter-spacing: .04em; margin: 18px 0 6px; }
+.feriado { display: flex; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.feriado.passado { opacity: .5; }
+.feriado.proximo { background: var(--cor-suave); border-radius: 10px; padding: 10px; }
+.feriado .dia { min-width: 44px; text-align: center; display: flex; flex-direction: column; }
+.feriado .dia b { font-size: 18px; color: var(--cor-forte); }
+.selo.neutro { background: var(--cor-suave); color: var(--cor); }
+.selo.alerta { background: #fdecec; color: #b42318; }
+@media (max-width: 720px) { .resumo { grid-template-columns: 1fr; } }

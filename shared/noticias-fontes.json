@@ -1,0 +1,12 @@
+[
+  {
+    "nome": "Notícias Contábeis",
+    "url": "https://www.contabeis.com.br/rss/noticias/",
+    "filtro": null
+  },
+  {
+    "nome": "Receita Federal",
+    "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/RSS",
+    "filtro": "folha|trabalh|empreg|esocial|inss|fgts|irrf|imposto de renda|contab|13º|décimo|f[ée]rias|sal[aá]rio|previd|declara|simples"
+  }
+]
