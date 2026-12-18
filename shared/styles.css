@@ -288,3 +288,9 @@ h3.mes { font-size: 14px; color: var(--cinza); text-transform: uppercase; letter
 .selo.neutro { background: var(--cor-suave); color: var(--cor); }
 .selo.alerta { background: #fdecec; color: #b42318; }
 @media (max-width: 720px) { .resumo { grid-template-columns: 1fr; } }
+
+/* ===== Meu DP: pedidos e formulários do funcionário ===== */
+a.acao { display: inline-block; background: var(--cor); color: #fff; border-radius: 10px; padding: 10px 14px; font-weight: 600; text-decoration: none; margin-top: 6px; }
+a.acao:hover { background: var(--cor-forte); color: #fff; }
+label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+select { font: inherit; padding: 10px 14px; border: 1px solid #d0d5e0; border-radius: 10px; background: #fff; }

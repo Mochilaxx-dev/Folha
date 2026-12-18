@@ -1,8 +1,12 @@
-// Meu DP — app do funcionário (Android). Ele abre por dentro o site do funcionário,
-// então tudo o que a empresa faz no painel aparece aqui na hora, sem reinstalar.
+// Meu DP — app do funcionário (Android). Abre por dentro o site do funcionário,
+// então tudo o que a empresa faz no portal aparece aqui na hora.
+// Também pega o token de notificação do celular e entrega ao site (o site grava no banco).
 import { StatusBar } from 'expo-status-bar';
+import Constants from 'expo-constants';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTypes';
@@ -11,11 +15,55 @@ const SITE = 'https://mochilaxx-dev.github.io/Folha/funcionario/';
 const DENTRO_DO_APP = 'https://mochilaxx-dev.github.io/Folha/';
 const COR = '#3b2c99';
 
+// Mostra a notificação mesmo com o app aberto
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
+// Pede permissão e devolve o token do celular (ou null se não for possível)
+async function pegarTokenPush(): Promise<string | null> {
+  try {
+    if (!Device.isDevice) return null;
+    let { status } = await Notifications.getPermissionsAsync();
+    if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
+    if (status !== 'granted') return null;
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('lembretes', {
+        name: 'Lembretes',
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+    }
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+    const t = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
+    return t.data;
+  } catch {
+    return null;
+  }
+}
+
 function Folha() {
-  // O tipo da biblioteca não combina com o React 19 neste ponto; o Anilha usa o mesmo contorno.
   const web = useRef<any>(null);
   const [podeVoltar, setPodeVoltar] = useState(false);
   const [semInternet, setSemInternet] = useState(false);
+  const [paginaPronta, setPaginaPronta] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    pegarTokenPush().then(setToken);
+  }, []);
+
+  // Quando a página e o token estiverem prontos, entrega o token ao site
+  useEffect(() => {
+    if (!paginaPronta || !token) return;
+    web.current?.injectJavaScript(
+      `window.__pushToken = ${JSON.stringify(token)}; window.dispatchEvent(new Event('push-token')); true;`
+    );
+  }, [paginaPronta, token]);
 
   // Botão "voltar" do Android volta dentro do app antes de fechá-lo
   useEffect(() => {
@@ -29,7 +77,7 @@ function Folha() {
     return () => sub.remove();
   }, [podeVoltar]);
 
-  // Endereços de fora do site (ex.: PDF em tela cheia) abrem no navegador do celular
+  // Endereços de fora do site (ex.: WhatsApp do RH) abrem fora do app
   const abrirFora = useCallback((url: string) => {
     Linking.openURL(url).catch(() => {});
   }, []);
@@ -65,6 +113,7 @@ function Folha() {
       renderLoading={() => (
         <View style={estilos.centro}><ActivityIndicator size="large" color={COR} /></View>
       )}
+      onLoadEnd={() => setPaginaPronta(true)}
       onNavigationStateChange={(n: { canGoBack: boolean }) => setPodeVoltar(n.canGoBack)}
       onShouldStartLoadWithRequest={permitir}
       onOpenWindow={(e: { nativeEvent: { targetUrl: string } }) => abrirFora(e.nativeEvent.targetUrl)}

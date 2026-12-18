@@ -85,3 +85,26 @@ Gerar o APK (no computador, dentro de `app-android/`):
 4. No fim, o EAS mostra um link para baixar o APK. Enviar esse link aos funcionários (eles autorizam "instalar de fonte desconhecida").
 
 A testar no celular: login, troca de senha, desenho da assinatura, visualização do PDF (no Android o PDF dentro da página pode não aparecer; usar "Abrir PDF em tela cheia").
+
+## Atualização do Meu DP (branch `claude/meu-dp-atualizacao`, 2026-12-18)
+**Decisão:** o funcionário usa **só o app** (APK). O site é só do gestor da empresa (`/empresa/`). Os links de e-mail (confirmação e "esqueci a senha") abrem a página `/funcionario/` no navegador só para orientar: "abra o app Meu DP".
+
+**Ainda não está no `main`.** Testar antes de juntar.
+
+O que mudou:
+- **Login com e-mail real.** Entra pelo e-mail; "Primeiro acesso" pede e-mail, CPF e senha e manda link de confirmação; "Esqueci minha senha" manda link. Contas antigas (`CPF@folha.app`) continuam entrando pelo CPF.
+- **Cadastro:** e-mail agora é obrigatório (manual e planilha, coluna `email`). Ele é o login do funcionário.
+- **Pedidos do funcionário** (aba Férias e Meus dados): pedir férias, enviar atestado, corrigir telefone ou endereço. O gestor aprova ou recusa na aba **Pedidos** do portal. Aprovar férias grava no período aquisitivo certo (regra no banco, `decidir_pedido`).
+- **Documentos de RH** (aba Documentos do portal): aviso de férias, recibo de férias, informe de rendimentos, 13º, carta de admissão. Aviso e recibo são assinados no app (desenho + nome + hash do arquivo).
+- **Comunicados:** o gestor publica na aba Início de todos.
+- **Notificações no celular:** o app Android pega o token e grava em `push_tokens`. O portal chama a função `notificar` ao aprovar pedido, enviar documento ou publicar comunicado.
+- **Contato RH:** botão WhatsApp na aba Início. Preencher `CONTATO_RH` em `shared/config.js` (ex.: `5521999999999`). Sem número, o botão não aparece.
+
+**Passos que faltam (você):**
+1. **SQL Editor:** rodar `migracao-8-dp-completo.sql` (se ainda não rodou) e depois `migracao-9-atualizacao-app.sql`. Cria as tabelas, as regras de acesso e os buckets `documentos-rh` e `atestados`.
+2. **Supabase > Authentication > Providers > Email:** ligar **Confirm email** (o login agora usa e-mail real). Obs.: o envio padrão do Supabase tem limite baixo (poucos e-mails por hora). Para uso real, configurar SMTP próprio (ex.: Resend, Brevo) em **Project Settings > Auth > SMTP**.
+3. **Supabase > Authentication > URL Configuration:** Site URL `https://mochilaxx-dev.github.io/Folha/` e, em Redirect URLs, `https://mochilaxx-dev.github.io/Folha/funcionario/`.
+4. **Deploy da função de notificação:** `supabase functions deploy notificar` (Supabase CLI logado no projeto). Alternativa: criar a função `notificar` pelo painel (Edge Functions) colando o código de `supabase/functions/notificar/index.ts`.
+5. **Gerar o APK:** em `app-android/`, `npm install`, depois `npx eas-cli@latest build -p android --profile apk`. O EAS preenche o `projectId` (necessário para o token de notificação). Depois de instalar no celular, aceitar a permissão de notificação.
+6. **Testar** no celular: primeiro acesso com e-mail, confirmação, login, esqueci a senha, pedir férias, aprovar no portal, enviar atestado, assinar aviso de férias.
+7. Se tudo estiver certo: juntar `claude/meu-dp-atualizacao` no `main`.

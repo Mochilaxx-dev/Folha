@@ -100,6 +100,8 @@ async function telaPainel() {
         <button class="menu-item" data-aba="contracheques" title="Contracheques"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>Contracheques</button>
         <button class="menu-item" data-aba="assinaturas" title="Assinaturas"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Assinaturas</button>
         <button class="menu-item" data-aba="ponto" title="Ponto"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Ponto</button>
+        <button class="menu-item" data-aba="pedidos" title="Pedidos"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Pedidos</button>
+        <button class="menu-item" data-aba="documentos" title="Documentos"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span>Documentos</button>
         <button class="menu-item" data-aba="ficha" title="Ficha"><span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Ficha</button>
       </nav>
 
@@ -109,7 +111,8 @@ async function telaPainel() {
             <h2>Cadastrar funcionário</h2>
             <form id="novo-func">
               <input name="nome" placeholder="Nome completo" required>
-              <input name="cpf" placeholder="CPF (login do funcionário)" inputmode="numeric" required>
+              <input name="cpf" placeholder="CPF" inputmode="numeric" required>
+              <input name="email" type="email" placeholder="E-mail (é o login do funcionário)" required>
               <input name="matricula" placeholder="Matrícula">
               <input name="funcao" placeholder="Função / cargo">
               <button>Adicionar funcionário</button>
@@ -183,6 +186,55 @@ async function telaPainel() {
             <div id="lista-assinadas"></div>
           </section>
         </div>
+
+        <div id="aba-pedidos" class="hidden">
+          <section class="card">
+            <h2>Pedidos dos funcionários</h2>
+            <p><small>Férias, atestados e correções de dados enviados pelo app. Aprove ou recuse; o funcionário recebe a notificação.</small></p>
+            <div id="lista-pedidos"></div>
+          </section>
+          <section class="card">
+            <h2>Registrar férias</h2>
+            <p><small>Férias já combinadas com o funcionário. Ficam aprovadas na hora.</small></p>
+            <form id="form-ferias-rh">
+              <select name="funcionario" id="ferias-func" required></select>
+              <input name="inicio" type="date" required>
+              <input name="dias" type="number" min="1" max="30" value="30" required>
+              <button>Registrar férias</button>
+            </form>
+          </section>
+        </div>
+
+        <div id="aba-documentos" class="hidden">
+          <section class="card">
+            <h2>Enviar documento</h2>
+            <p><small>Aviso de férias, recibo de férias (o funcionário assina no app), informe de rendimentos, 13º salário ou carta de admissão.</small></p>
+            <form id="form-documento">
+              <select name="funcionario" id="doc-func" required></select>
+              <select name="tipo" required>
+                <option value="aviso_ferias">Aviso de férias</option>
+                <option value="recibo_ferias">Recibo de férias</option>
+                <option value="informe_rendimentos">Informe de rendimentos</option>
+                <option value="decimo_terceiro">13º salário</option>
+                <option value="carta_admissao">Carta de admissão</option>
+                <option value="outro">Outro</option>
+              </select>
+              <input name="titulo" placeholder="Título (ex.: Aviso de férias 2027)" required>
+              <input name="competencia" placeholder="Competência (ex.: 2026, opcional)">
+              <input name="arquivo" type="file" accept="application/pdf" required>
+              <button>Enviar documento</button>
+            </form>
+          </section>
+          <section class="card">
+            <h2>Comunicado para todos</h2>
+            <p><small>Aparece na aba Início do app de todos os funcionários da empresa.</small></p>
+            <form id="form-comunicado">
+              <input name="titulo" placeholder="Título" required>
+              <textarea name="texto" rows="3" required placeholder="Texto do comunicado" style="font:inherit;padding:10px 14px;border:1px solid #d0d5e0;border-radius:10px"></textarea>
+              <button>Publicar comunicado</button>
+            </form>
+          </section>
+        </div>
       </div>
     </div>`;
 
@@ -196,6 +248,9 @@ async function telaPainel() {
   $('#form-ponto').onsubmit = gerarPontoPdf;
   $('#ponto-func').onchange = preencherPonto;
   $('#ficha-func').onchange = renderFicha;
+  $('#form-ferias-rh').onsubmit = registrarFeriasRh;
+  $('#form-documento').onsubmit = enviarDocumentoRh;
+  $('#form-comunicado').onsubmit = publicarComunicado;
   preencherPonto();
   await carregarFuncionarios();
   await carregarContracheques();
@@ -204,6 +259,10 @@ async function telaPainel() {
 function mostrarAba(nome) {
   document.querySelectorAll('.menu-item').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === nome));
   document.querySelectorAll('[id^="aba-"]').forEach((el) => el.classList.toggle('hidden', el.id !== `aba-${nome}`));
+  if (nome === 'pedidos' || nome === 'documentos') {
+    preencherSeletoresRh();
+    if (nome === 'pedidos') carregarPedidos();
+  }
 }
 
 async function carregarFuncionarios() {
@@ -247,6 +306,7 @@ async function adicionarFuncionario(e) {
     empresa_id: empresa.id,
     nome: v.nome.trim(),
     cpf,
+    email: v.email.trim().toLowerCase(),
     matricula: v.matricula?.trim() || null,
     funcao: v.funcao?.trim() || null,
   });
@@ -375,6 +435,7 @@ const MAPA_COLUNAS = {
   cpf: 'cpf',
   matricula: 'matricula', funcionario: 'matricula',
   funcao: 'funcao', cargo: 'funcao', departamento: 'funcao',
+  email: 'email', 'e-mail': 'email',
 };
 
 // Excel costuma apagar zeros à esquerda do CPF (ex.: 01234567890 vira 1234567890)
@@ -419,10 +480,11 @@ async function lerPlanilha(e) {
       if (/^total/i.test(campos.nome ?? '')) status = 'ignorar';   // linha de totais do sistema de folha
       else if (!campos.nome) status = 'Sem nome';
       else if (!cpfValido(cpf)) status = 'CPF inválido';
+      else if (!/^\S+@\S+\.\S+$/.test(campos.email ?? '')) status = 'E-mail inválido';
       else if (jaCadastrados.has(cpf)) status = 'Já cadastrado';
       else if (vistos.has(cpf)) status = 'CPF repetido na planilha';
       vistos.add(cpf);
-      return { linha: i + 2, nome: campos.nome, cpf, matricula: campos.matricula || null, funcao: campos.funcao || null, status };
+      return { linha: i + 2, nome: campos.nome, cpf, email: (campos.email || '').toLowerCase(), matricula: campos.matricula || null, funcao: campos.funcao || null, status };
     }).filter((r) => r.status !== 'ignorar');
     mostrarPrevia();
   } catch (err) {
@@ -450,7 +512,7 @@ async function confirmarImportacao() {
   $('#confirmar-import').disabled = true;
   const registros = importacao
     .filter((r) => r.status === 'ok')
-    .map((r) => ({ empresa_id: empresa.id, nome: r.nome, cpf: r.cpf, matricula: r.matricula, funcao: r.funcao }));
+    .map((r) => ({ empresa_id: empresa.id, nome: r.nome, cpf: r.cpf, email: r.email, matricula: r.matricula, funcao: r.funcao }));
 
   let erro = null;
   for (let i = 0; i < registros.length && !erro; i += 100) {
@@ -469,8 +531,8 @@ async function confirmarImportacao() {
 
 function baixarModelo() {
   const ws = XLSX.utils.aoa_to_sheet([
-    ['nome', 'cpf', 'matricula', 'funcao'],
-    ['Maria da Silva', '12345678909', '001', 'Auxiliar administrativo'],
+    ['nome', 'cpf', 'email', 'matricula', 'funcao'],
+    ['Maria da Silva', '12345678909', 'maria@exemplo.com', '001', 'Auxiliar administrativo'],
   ]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Funcionarios');
@@ -725,4 +787,147 @@ async function abrirPdf(c) {
   const { data: s, error } = await sb.storage.from('contracheques').createSignedUrl(c.arquivo_path, 120);
   if (error) return toast(error.message);
   window.open(s.signedUrl, '_blank');
+}
+
+// ---------- NOVIDADES DO APP: pedidos, documentos, comunicados e notificações ----------
+
+// Preenche os seletores de funcionário das abas novas
+function preencherSeletoresRh() {
+  const opcoes = funcionarios.map((f) => `<option value="${f.id}">${h(f.nome)}</option>`).join('');
+  $('#ferias-func').innerHTML = opcoes;
+  $('#doc-func').innerHTML = opcoes;
+}
+
+// Envia notificação para o celular dos funcionários (função notificar no Supabase)
+async function notificarFuncionarios(ids, titulo, corpo) {
+  if (!ids.length) return;
+  const { data: { session } } = await sb.auth.getSession();
+  try {
+    await fetch(`${FOLHA_CONFIG.SUPABASE_URL}/functions/v1/notificar`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: FOLHA_CONFIG.SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ funcionario_ids: ids, titulo, corpo }),
+    });
+  } catch {
+    // A notificação é um extra: se falhar, o pedido já foi decidido mesmo assim
+  }
+}
+
+const TIPO_PEDIDO_RH = { ferias: 'Férias', atestado: 'Atestado', alteracao: 'Correção de dados' };
+
+async function carregarPedidos() {
+  const { data, error } = await sb.from('pedidos')
+    .select('*, funcionario:funcionarios(id, nome)')
+    .eq('empresa_id', empresa.id)
+    .order('criado_em', { ascending: false });
+  if (error) return toast(error.message);
+  const lista = data.map((p) => {
+    const nome = p.funcionario?.nome ?? 'Funcionário';
+    let detalhe = '';
+    if (p.tipo === 'ferias') detalhe = `De ${dpBr(p.dados.inicio)} por ${p.dados.dias} dias`;
+    if (p.tipo === 'atestado') detalhe = h(p.dados.descricao);
+    if (p.tipo === 'alteracao') detalhe = `${p.dados.campo === 'telefone' ? 'Telefone' : 'Endereço'}: ${h(p.dados.valor)}`;
+    const selo = { pendente: '<span class="selo espera">Pendente</span>', aprovado: '<span class="selo ok">Aprovado</span>', recusado: '<span class="selo alerta">Recusado</span>' }[p.status];
+    return `
+      <div class="item">
+        <b>${h(nome)} · ${TIPO_PEDIDO_RH[p.tipo]}</b>
+        <small>${detalhe} · ${dt(p.criado_em)} ${selo}</small>
+        ${p.motivo_decisao ? `<small>Motivo: ${h(p.motivo_decisao)}</small>` : ''}
+        ${p.arquivo_path ? `<button class="ghost" data-atestado="${p.id}">Ver atestado</button>` : ''}
+        ${p.status === 'pendente' ? `
+          <div class="botoes-assinatura">
+            <button data-decidir="${p.id}" data-aprovar="1">Aprovar</button>
+            <button class="ghost" data-decidir="${p.id}" data-aprovar="0">Recusar</button>
+          </div>` : ''}
+      </div>`;
+  }).join('');
+  $('#lista-pedidos').innerHTML = lista || '<p><small>Nenhum pedido ainda.</small></p>';
+
+  document.querySelectorAll('[data-decidir]').forEach((b) => {
+    b.onclick = () => decidirPedido(data.find((p) => p.id === b.dataset.decidir), b.dataset.aprovar === '1');
+  });
+  document.querySelectorAll('[data-atestado]').forEach((b) => {
+    b.onclick = () => abrirAtestado(data.find((p) => p.id === b.dataset.atestado));
+  });
+}
+
+async function abrirAtestado(p) {
+  const { data: s, error } = await sb.storage.from('atestados').createSignedUrl(p.arquivo_path, 300);
+  if (error) return toast(error.message);
+  window.open(s.signedUrl, '_blank');
+}
+
+async function decidirPedido(p, aprovar) {
+  let motivo = null;
+  if (!aprovar) {
+    motivo = window.prompt('Motivo da recusa (o funcionário vai ver):');
+    if (motivo === null) return;
+  }
+  const { error } = await sb.rpc('decidir_pedido', { p_id: p.id, p_aprovar: aprovar, p_motivo: motivo });
+  if (error) return toast(error.message);
+  const titulo = aprovar ? `${TIPO_PEDIDO_RH[p.tipo]} aprovado` : `${TIPO_PEDIDO_RH[p.tipo]} recusado`;
+  notificarFuncionarios([p.funcionario.id], titulo, aprovar ? 'Confira no app Meu DP.' : (motivo || 'Fale com o RH.'));
+  toast(aprovar ? 'Pedido aprovado' : 'Pedido recusado');
+  carregarPedidos();
+}
+
+async function registrarFeriasRh(e) {
+  e.preventDefault();
+  const { funcionario, inicio, dias } = Object.fromEntries(new FormData(e.target));
+  // Cria o pedido e aprova na hora: a regra de período aquisitivo fica no banco (decidir_pedido)
+  const { data, error } = await sb.from('pedidos').insert({
+    empresa_id: empresa.id, funcionario_id: funcionario, tipo: 'ferias',
+    dados: { inicio, dias: +dias }, status: 'pendente',
+  }).select().single();
+  if (error) return toast(error.message);
+  const { error: errDec } = await sb.rpc('decidir_pedido', { p_id: data.id, p_aprovar: true, p_motivo: null });
+  if (errDec) return toast(errDec.message);
+  notificarFuncionarios([funcionario], 'Férias marcadas', `De ${dpBr(inicio)} por ${dias} dias.`);
+  e.target.reset();
+  toast('Férias registradas');
+  carregarPedidos();
+}
+
+async function enviarDocumentoRh(e) {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const arquivo = form.get('arquivo');
+  if (!arquivo || !arquivo.size) return toast('Escolha o PDF');
+  if (arquivo.size > 20 * 1024 * 1024) return toast('O arquivo deve ter até 20 MB');
+  const funcionario = form.get('funcionario');
+  const tipo = form.get('tipo');
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  const buffer = await arquivo.arrayBuffer();
+  const hash = await sha256(buffer);
+  const caminho = `${empresa.id}/${funcionario}/${Date.now()}-${arquivo.name.replace(/[^\w.-]/g, '_')}`;
+  const { error: errUp } = await sb.storage.from('documentos-rh').upload(caminho, arquivo, { contentType: 'application/pdf' });
+  if (errUp) { btn.disabled = false; btn.textContent = 'Enviar documento'; return toast(errUp.message); }
+  const { error } = await sb.from('documentos_rh').insert({
+    empresa_id: empresa.id, funcionario_id: funcionario, tipo,
+    titulo: form.get('titulo').trim(), competencia: form.get('competencia')?.trim() || null,
+    arquivo_path: caminho, sha256: hash,
+  });
+  btn.disabled = false;
+  btn.textContent = 'Enviar documento';
+  if (error) return toast(error.message);
+  const pede = tipo === 'aviso_ferias' || tipo === 'recibo_ferias';
+  notificarFuncionarios([funcionario], pede ? 'Documento para assinar' : 'Novo documento', form.get('titulo').trim());
+  e.target.reset();
+  toast('Documento enviado');
+}
+
+async function publicarComunicado(e) {
+  e.preventDefault();
+  const { titulo, texto } = Object.fromEntries(new FormData(e.target));
+  const { error } = await sb.from('avisos').insert({ empresa_id: empresa.id, titulo: titulo.trim(), texto: texto.trim() });
+  if (error) return toast(error.message);
+  notificarFuncionarios(funcionarios.map((f) => f.id), 'Novo comunicado', titulo.trim());
+  e.target.reset();
+  toast('Comunicado publicado');
 }

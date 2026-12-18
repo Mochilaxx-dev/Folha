@@ -16,6 +16,20 @@
         "backgroundImage": "./assets/android-icon-background.png"
       },
       "permissions": []
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#3b2c99",
+          "defaultChannel": "lembretes"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
     }
   }
 }
