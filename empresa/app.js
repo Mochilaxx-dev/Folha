@@ -121,7 +121,7 @@ async function telaPainel() {
 
           <section class="card">
             <h2>Importar planilha</h2>
-            <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
+            <p><small>Colunas: <b>nome</b>, <b>cpf</b>, <b>email</b>, <b>matricula</b>, <b>funcao</b>. Formatos: .xlsx ou .csv.</small></p>
             <button class="ghost" id="baixar-modelo">Baixar modelo</button>
             <input type="file" id="arquivo-import" accept=".xlsx,.xls,.csv">
             <div id="previa"></div>
