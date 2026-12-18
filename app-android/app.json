@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Folha DRG",
-    "slug": "folha-drg",
+    "name": "Meu DP",
+    "slug": "meu-dp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#f7f7f7",
+    "backgroundColor": "#ffffff",
     "android": {
-      "package": "br.com.drgcontabil.folha",
+      "package": "br.com.meudp.app",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#f7f7f7",
+        "backgroundColor": "#3b2c99",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png"
       },

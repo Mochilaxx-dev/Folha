@@ -70,12 +70,13 @@ Pendente:
 
 Prazo de entrega: 01/01/2027.
 
-## App Android do funcionário (2026-12-18)
+## App Android do funcionário: "Meu DP" (2026-12-18)
 Pasta `app-android/` (Expo SDK 58, mesma base do app Anilha). É um app de verdade, instalado por arquivo APK, **sem Play Store**.
 - Ele abre por dentro o site `https://mochilaxx-dev.github.io/Folha/funcionario/`. Tudo o que a empresa faz no painel (`/empresa/`) aparece no app na hora, e mudanças no site chegam sem reinstalar o app.
 - Links para fora do site (ex.: "Abrir PDF em tela cheia") abrem no navegador do celular. O botão voltar do Android volta dentro do app.
-- Identificador: `br.com.drgcontabil.folha`. Nome no celular: "Folha DRG". Ícones gerados de `shared/logo.jpg`.
-- Assinaturas feitas pelo app ficam com `FolhaApp/1.0` no user agent (dá para saber que vieram do app).
+- Nome no celular: **Meu DP** (decisão do Erick: nome sem marca de empresa, porque o app pode servir a outras empresas e vai ter todas as informações do DP, não só contracheque). Identificador: `br.com.meudp.app` (não mudar depois de distribuir, senão vira outro app). Ícone neutro roxo com "meu DP".
+- Hoje o app abre o site da DRG. Para atender outras empresas será preciso separar os dados por empresa (decidir quando chegar a hora).
+- Assinaturas feitas pelo app ficam com `MeuDP/1.0` no user agent (dá para saber que vieram do app).
 
 Gerar o APK (no computador, dentro de `app-android/`):
 1. `npm install`

@@ -1,4 +1,4 @@
-// App do funcionário (Android). Ele abre por dentro o site do funcionário,
+// Meu DP — app do funcionário (Android). Ele abre por dentro o site do funcionário,
 // então tudo o que a empresa faz no painel aparece aqui na hora, sem reinstalar.
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -60,7 +60,7 @@ function Folha() {
       style={estilos.web}
       domStorageEnabled
       javaScriptEnabled
-      applicationNameForUserAgent="FolhaApp/1.0"
+      applicationNameForUserAgent="MeuDP/1.0"
       startInLoadingState
       renderLoading={() => (
         <View style={estilos.centro}><ActivityIndicator size="large" color={COR} /></View>
