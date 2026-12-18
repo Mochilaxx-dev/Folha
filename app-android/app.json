@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Folha DRG",
+    "slug": "folha-drg",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f7f7f7",
+    "android": {
+      "package": "br.com.drgcontabil.folha",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#f7f7f7",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png"
+      },
+      "permissions": []
+    }
+  }
+}

@@ -69,3 +69,18 @@ Pendente:
 7. ~~App na loja~~ — descartado em 2026-12-07: fica só como site instalável (ver "Decisões já tomadas").
 
 Prazo de entrega: 01/01/2027.
+
+## App Android do funcionário (2026-12-18)
+Pasta `app-android/` (Expo SDK 58, mesma base do app Anilha). É um app de verdade, instalado por arquivo APK, **sem Play Store**.
+- Ele abre por dentro o site `https://mochilaxx-dev.github.io/Folha/funcionario/`. Tudo o que a empresa faz no painel (`/empresa/`) aparece no app na hora, e mudanças no site chegam sem reinstalar o app.
+- Links para fora do site (ex.: "Abrir PDF em tela cheia") abrem no navegador do celular. O botão voltar do Android volta dentro do app.
+- Identificador: `br.com.drgcontabil.folha`. Nome no celular: "Folha DRG". Ícones gerados de `shared/logo.jpg`.
+- Assinaturas feitas pelo app ficam com `FolhaApp/1.0` no user agent (dá para saber que vieram do app).
+
+Gerar o APK (no computador, dentro de `app-android/`):
+1. `npm install`
+2. `npx eas-cli@latest login` (conta Expo, a mesma do Anilha)
+3. `npx eas-cli@latest build -p android --profile apk` — na primeira vez ele pergunta se cria o projeto e a chave de assinatura: responder sim.
+4. No fim, o EAS mostra um link para baixar o APK. Enviar esse link aos funcionários (eles autorizam "instalar de fonte desconhecida").
+
+A testar no celular: login, troca de senha, desenho da assinatura, visualização do PDF (no Android o PDF dentro da página pode não aparecer; usar "Abrir PDF em tela cheia").
