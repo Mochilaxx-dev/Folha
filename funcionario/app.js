@@ -51,15 +51,15 @@ async function registrarPush() {
   gravar();
 }
 
-// Entrada por e-mail (novo) ou por CPF (contas antigas)
+// Entrada pelo CPF (padrão) ou pelo e-mail (contas criadas antes)
 function telaLogin() {
   $('#app').innerHTML = `
     <section class="card login">
       <img class="logo" src="../shared/logo.jpg" alt="DRG Contábil">
       <h2>Olá! Entre no Meu DP</h2>
-      <p class="sub">Use o e-mail cadastrado pela empresa</p>
+      <p class="sub">Entre com seu CPF e a senha que você criou</p>
       <form id="f">
-        <input name="login" type="text" autocomplete="username" placeholder="E-mail" required>
+        <input name="login" inputmode="numeric" autocomplete="username" placeholder="CPF (só números)" required>
         <input name="senha" type="password" autocomplete="current-password" placeholder="Senha" required>
         <button>Entrar</button>
       </form>
@@ -70,52 +70,56 @@ function telaLogin() {
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     const { login, senha } = Object.fromEntries(new FormData(e.target));
-    // Se não tem "@", é conta antiga entrando com CPF
     const email = login.includes('@') ? login.trim() : emailDoCpf(login);
     const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-    if (error) return toast('E-mail ou senha incorretos');
+    if (error) return toast('CPF ou senha incorretos');
     location.reload();
   };
   $('#criar').onclick = telaPrimeiroAcesso;
   $('#esqueci').onclick = telaEsqueciSenha;
 }
 
+// Primeiro acesso: o funcionário confirma que está cadastrado pela empresa
+// (CPF, nome completo e data de nascimento) e escolhe a própria senha
 function telaPrimeiroAcesso() {
   $('#app').innerHTML = `
     <section class="card login">
       <h2>Primeiro acesso</h2>
-      <p class="sub">Use o e-mail que a empresa cadastrou para você. Vamos enviar um link para confirmar.</p>
+      <p class="sub">Confirme seus dados. Eles precisam ser os mesmos que a empresa cadastrou.</p>
       <form id="f">
-        <input name="email" type="email" autocomplete="email" placeholder="Seu e-mail" required>
-        <input name="cpf" inputmode="numeric" placeholder="Seu CPF (só números)" required>
-        <input name="senha" type="password" autocomplete="new-password" placeholder="Crie uma senha (mínimo 6 caracteres)" minlength="6" required>
-        <button>Criar acesso</button>
+        <input name="cpf" inputmode="numeric" placeholder="CPF (só números)" required>
+        <input name="nome" autocomplete="name" placeholder="Nome completo" required>
+        <label class="rotulo">Data de nascimento</label>
+        <input name="nascimento" type="date" required>
+        <input name="email" type="email" autocomplete="email" placeholder="Seu e-mail (para contato)" required>
+        <input name="senha" type="password" autocomplete="new-password" placeholder="Escolha sua senha (mínimo 6 caracteres)" minlength="6" required>
+        <button>Criar meu acesso</button>
       </form>
       <button id="voltar" class="ghost">Voltar</button>
     </section>`;
   $('#voltar').onclick = telaLogin;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
-    const { email, cpf, senha } = Object.fromEntries(new FormData(e.target));
+    const { cpf, nome, nascimento, email, senha } = Object.fromEntries(new FormData(e.target));
     const cpfLimpo = limparCpf(cpf);
     if (cpfLimpo.length !== 11) return toast('Digite o CPF com 11 números');
-    const { error } = await sb.auth.signUp({
-      email: email.trim(),
+
+    const { data: existe, error: errCad } = await sb.rpc('verificar_cadastro_funcionario',
+      { p_cpf: cpfLimpo, p_nome: nome, p_nascimento: nascimento });
+    if (errCad) return toast(errCad.message);
+    if (!existe) return toast('Não encontramos seu cadastro com esses dados. Confira com o RH da sua empresa.');
+
+    const { data, error } = await sb.auth.signUp({
+      email: emailDoCpf(cpfLimpo),
       password: senha,
-      options: {
-        data: { perfil: 'funcionario', cpf: cpfLimpo },
-        emailRedirectTo: location.origin + location.pathname,
-      },
+      options: { data: { perfil: 'funcionario', cpf: cpfLimpo } },
     });
     if (error) return toast(error.message);
-    $('#app').innerHTML = `
-      <section class="card login">
-        <h2>Confirme seu e-mail</h2>
-        <p class="sub">Enviamos um link para <b>${h(email)}</b>. Abra o e-mail, clique no link e depois entre com seu e-mail e senha.</p>
-        <p><small>Não chegou? Veja a caixa de spam ou tente de novo em alguns minutos.</small></p>
-        <button id="ir-login">Ir para o login</button>
-      </section>`;
-    $('#ir-login').onclick = telaLogin;
+    if (!data.session) return toast('Não foi possível entrar. Avise o RH para verificar o cadastro.');
+
+    await sb.rpc('vincular_meu_acesso');
+    await sb.rpc('completar_meu_cadastro', { p_email: email.trim() });
+    location.reload();
   };
 }
 
