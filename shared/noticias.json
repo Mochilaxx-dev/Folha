@@ -1,6 +1,30 @@
 {
-  "atualizado_em": "2026-12-26T16:42:53.264Z",
+  "atualizado_em": "2026-12-27T17:10:46.710Z",
   "itens": [
+    {
+      "titulo": "Documentos fiscais: o que guardar e por quanto tempo?",
+      "link": "https://www.contabeis.com.br/noticias/81545/documentos-fiscais-o-que-guardar-e-por-quanto-tempo/",
+      "data": "2026-12-27T14:00:01.000Z",
+      "categoria": "Contábil",
+      "resumo": "Foto: Wesley Tingey / Unsplash · Licença UnsplashEmpresas devem conservar notas fiscais, arquivos XML, livros contábeis e comprovantes; prazo varia conforme o documento e a obrigação tributária. Leia mais em https://www.",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "CNPJ baixado, inapto, nulo ou ativo? Entenda as diferenças",
+      "link": "https://www.contabeis.com.br/noticias/81325/cnpj-baixado-inapto-nulo-ou-ativo-entenda-as-diferencas/",
+      "data": "2026-12-27T13:00:01.000Z",
+      "categoria": "Empresarial",
+      "resumo": "Situação cadastral indica se a inscrição da empresa está ativa, irregular ou encerrada; veja o que cada status significa e como consultar o registro. Leia mais em https://www.contabeis.com.br/noticias/81325/cnpj-baixado-",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Apenas 5% se dizem preparados para se aposentar, aponta pesquisa",
+      "link": "https://www.contabeis.com.br/noticias/81312/apenas-5-se-dizem-preparados-para-se-aposentar-aponta-pesquisa/",
+      "data": "2026-12-27T12:00:01.000Z",
+      "categoria": "Previdência",
+      "resumo": "Pesquisa mostra que 95% ainda não têm recursos suficientes para a aposentadoria. Veja como identificar a diferença entre renda esperada e necessária. Leia mais em https://www.contabeis.com.br/noticias/81312/apenas-5-se-d",
+      "fonte": "Notícias Contábeis"
+    },
     {
       "titulo": "Fechamento de caixa: 7 conferências para fazer em dezembro",
       "link": "https://www.contabeis.com.br/noticias/81141/fechamento-de-caixa-7-conferencias-para-fazer-em-dezembro/",
@@ -295,30 +319,6 @@
       "data": "2026-12-21T17:00:01.000Z",
       "categoria": "Trabalhista",
       "resumo": "Excesso de álcool, investidas inadequadas e exposição de colegas nas redes sociais estão entre os comportamentos que podem gerar problemas no evento corporativo. Leia mais em https://www.contabeis.com.br/noticias/81321/c",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Simples Nacional e MEI em 2027: o que muda com a Reforma Tributária",
-      "link": "https://www.contabeis.com.br/noticias/81660/simples-nacional-e-mei-em-2027-o-que-muda-com-a-reforma-tributaria/",
-      "data": "2026-12-21T15:00:02.000Z",
-      "categoria": "Tributário",
-      "resumo": "Foto: Microsoft 365 / Unsplash · Licença UnsplashEntenda como IBS e CBS entram no Simples Nacional em 2027, quando podem ser recolhidos fora do DAS e quais são as novas regras para o MEI. Leia mais em https://www.contabe",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Fechamento contábil: 5 erros que empresas devem evitar em 2026",
-      "link": "https://www.contabeis.com.br/noticias/80368/fechamento-contabil-5-erros-que-empresas-devem-evitar-em-2026/",
-      "data": "2026-12-21T14:00:01.000Z",
-      "categoria": "Contábil",
-      "resumo": "Conciliações pendentes, estoques incorretos e provisões esquecidas podem distorcer o balanço. Veja cinco erros para evitar no fechamento anual. Leia mais em https://www.contabeis.com.br/noticias/80368/fechamento-contabil",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Se a IA faz em dez minutos, quanto eu cobro?",
-      "link": "https://www.contabeis.com.br/noticias/81352/se-a-ia-faz-em-dez-minutos-quanto-eu-cobro/",
-      "data": "2026-12-21T13:30:13.000Z",
-      "categoria": "Contábil",
-      "resumo": "Entenda como a IA muda a percepção de valor dos serviços contábeis e o que considerar na precificação além do tempo gasto. Leia mais em https://www.contabeis.com.br/noticias/81352/se-a-ia-faz-em-dez-minutos-quanto-eu-cob",
       "fonte": "Notícias Contábeis"
     }
   ]
