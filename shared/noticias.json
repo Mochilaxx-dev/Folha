@@ -1,6 +1,70 @@
 {
-  "atualizado_em": "2026-12-28T21:14:57.673Z",
+  "atualizado_em": "2026-12-29T18:23:57.375Z",
   "itens": [
+    {
+      "titulo": "Regime tributário: quem pode optar por cada modelo?",
+      "link": "https://www.contabeis.com.br/noticias/81542/regime-tributario-quem-pode-optar-por-cada-modelo/",
+      "data": "2026-12-29T18:00:01.000Z",
+      "categoria": "Tributário",
+      "resumo": "Entenda os limites de faturamento, as atividades permitidas e as regras para escolher entre Simples Nacional, Lucro Presumido e Lucro Real. Leia mais em https://www.contabeis.com.br/noticias/81542/regime-tributario-quem-",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Substituição tributária do ICMS: entenda como funciona e quando se aplica",
+      "link": "https://www.contabeis.com.br/noticias/81326/substituicao-tributaria-do-icms-entenda-como-funciona-e-quando-se-aplica/",
+      "data": "2026-12-29T17:00:01.000Z",
+      "categoria": "Tributário",
+      "resumo": "A substituição tributária concentra o recolhimento do ICMS em um contribuinte da cadeia. Entenda quem paga, como calcular o imposto e qual é o papel da MVA e do CEST. Leia mais em https://www.contabeis.com.br/noticias/81",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Lei nº 15.601 entra em vigor e fixa FGTS de 2% a 6% no contrato de primeiro emprego",
+      "link": "https://www.contabeis.com.br/noticias/82020/lei-no-15-601-entra-em-vigor-e-fixa-fgts-de-2-a-6-no-contrato-de-primeiro-emprego/",
+      "data": "2026-12-29T15:30:01.000Z",
+      "categoria": "Trabalhista",
+      "resumo": "Lei nº 15.601 define o FGTS no contrato de primeiro emprego e limita as vagas pela média da folha. Confira os percentuais e a exceção para MEI e Simples. Leia mais em https://www.contabeis.com.br/noticias/82020/lei-no-15",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Benefícios trabalhistas: confira os mais desejados para 2027",
+      "link": "https://www.contabeis.com.br/noticias/81368/beneficios-trabalhistas-confira-os-mais-desejados-para-2027/",
+      "data": "2026-12-29T15:00:01.000Z",
+      "categoria": "Carreira",
+      "resumo": "Foto: Sasun Bughdaryan / Unsplash · Licença UnsplashPesquisa com 500 brasileiros aponta os benefícios trabalhistas mais desejados para 2027, com destaque para plano de saúde, flexibilidade e bônus. Leia mais em https://w",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Crédito para empresas: opções para reforçar o caixa em 2027",
+      "link": "https://www.contabeis.com.br/noticias/81543/credito-para-empresas-opcoes-para-reforcar-o-caixa-em-2027/",
+      "data": "2026-12-29T14:00:02.000Z",
+      "categoria": "Empresarial",
+      "resumo": "Conheça linhas como Pronampe, ProCred 360 e BNDES, além de alternativas bancárias para financiar o capital de giro no início de 2027. Leia mais em https://www.contabeis.com.br/noticias/81543/credito-para-empresas-opcoes-",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Carreira em 2027: escolhas para novos resultados",
+      "link": "https://www.contabeis.com.br/noticias/81366/carreira-em-2027-escolhas-para-novos-resultados/",
+      "data": "2026-12-29T13:30:12.000Z",
+      "categoria": "Carreira",
+      "resumo": "Marta Pierina aborda prioridades e decisões para uma trajetória profissional alinhada aos objetivos Leia mais em https://www.contabeis.com.br/noticias/81366/carreira-em-2027-escolhas-para-novos-resultados/",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Tributos, impostos, taxas e contribuições: saiba o que muda de um para outro",
+      "link": "https://www.contabeis.com.br/noticias/81459/tributos-impostos-taxas-e-contribuicoes-saiba-o-que-muda-de-um-para-outro/",
+      "data": "2026-12-29T13:00:02.000Z",
+      "categoria": "Tributário",
+      "resumo": "Impostos, taxas e contribuições fazem parte do sistema tributário brasileiro, mas têm regras diferentes. Entenda os conceitos, conheça exemplos e veja o que muda com a Reforma Tributária. Leia mais em https://www.contabe",
+      "fonte": "Notícias Contábeis"
+    },
+    {
+      "titulo": "Empresas familiares representam 90% dos negócios no Brasil, revela Sebrae",
+      "link": "https://www.contabeis.com.br/noticias/81331/empresas-familiares-representam-90-dos-negocios-no-brasil-revela-sebrae/",
+      "data": "2026-12-29T12:00:02.000Z",
+      "categoria": "Empresarial",
+      "resumo": "Empresas familiares representam 90% dos negócios no Brasil, aponta o Sebrae. Veja os desafios da sucessão e como planejar a continuidade da gestão. Leia mais em https://www.contabeis.com.br/noticias/81331/empresas-famili",
+      "fonte": "Notícias Contábeis"
+    },
     {
       "titulo": "Certidão negativa: importância e como emitir",
       "link": "https://www.contabeis.com.br/noticias/81544/certidao-negativa-importancia-e-como-emitir/",
@@ -255,70 +319,6 @@
       "data": "2026-12-23T15:00:01.000Z",
       "categoria": "Carreira",
       "resumo": "Inteligência artificial muda a preparação dos jovens para o mercado; tecnologia, dados, segurança, saúde e sustentabilidade ganham espaço. Leia mais em https://www.contabeis.com.br/noticias/81303/ia-muda-carreira-dos-jov",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Simples Nacional: Resolução CGSN nº 199 define quando ajustar a apuração de IBS e CBS",
-      "link": "https://www.contabeis.com.br/noticias/81985/simples-nacional-resolucao-cgsn-no-199-define-quando-ajustar-a-apuracao-de-ibs-e-cbs/",
-      "data": "2026-12-23T14:30:01.000Z",
-      "categoria": "Tributário",
-      "resumo": "Resolução CGSN nº 199 define quando empresas do Simples devem ajustar IBS e CBS e como apurar os tributos enquanto faltarem dados de receita e folha em 2027. Leia mais em https://www.contabeis.com.br/noticias/81985/simpl",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Demissão no fim do ano: veja os direitos do trabalhador",
-      "link": "https://www.contabeis.com.br/noticias/80608/demissao-no-fim-do-ano-veja-os-direitos-do-trabalhador/",
-      "data": "2026-12-23T14:00:01.000Z",
-      "categoria": "Trabalhista",
-      "resumo": "Saiba quais verbas rescisórias são devidas no fim do ano, como ficam o 13º salário, as férias, o FGTS e o aviso prévio. Leia mais em https://www.contabeis.com.br/noticias/80608/demissao-no-fim-do-ano-veja-os-direitos-do-",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "INSS negou o benefício? Agora existe uma nova chance de reanálise",
-      "link": "https://www.contabeis.com.br/noticias/81295/inss-negou-o-beneficio-agora-existe-uma-nova-chance-de-reanalise/",
-      "data": "2026-12-23T13:30:13.000Z",
-      "categoria": "Trabalhista",
-      "resumo": "Entenda como funciona a reanálise de benefício do INSS negado, em quais situações pode ser solicitada e o que observar para buscar nova avaliação. Leia mais em https://www.contabeis.com.br/noticias/81295/inss-negou-o-ben",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Fim de ano: como preparar a empresa para 2027",
-      "link": "https://www.contabeis.com.br/noticias/81451/fim-de-ano-como-preparar-a-empresa-para-2027/",
-      "data": "2026-12-23T13:00:02.000Z",
-      "categoria": "Empresarial",
-      "resumo": "Confira 6 pontos para organizar as finanças, revisar tributos e planejar as metas da empresa para 2027. Leia mais em https://www.contabeis.com.br/noticias/81451/fim-de-ano-como-preparar-a-empresa-para-2027/",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Ceia de Natal fica mais cara em 2026; veja itens com maior alta",
-      "link": "https://www.contabeis.com.br/noticias/81524/ceia-de-natal-fica-mais-cara-em-2026-veja-itens-com-maior-alta/",
-      "data": "2026-12-23T12:00:02.000Z",
-      "categoria": "Economia",
-      "resumo": "Ceia de Natal para seis pessoas custa a partir de R$ 353,28 em 2026. Apesar da queda anual de 2,2%, os preços acumulam alta de 12,7% desde 2024. Leia mais em https://www.contabeis.com.br/noticias/81524/ceia-de-natal-fica",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "13º salário: empresas podem pagar depois do dia 20 de dezembro?",
-      "link": "https://www.contabeis.com.br/noticias/80406/13o-salario-empresas-podem-pagar-depois-do-dia-20-de-dezembro/",
-      "data": "2026-12-22T18:00:02.000Z",
-      "categoria": "Trabalhista",
-      "resumo": "Segunda parcela do 13º salário deve ser antecipada em 2026, pois o prazo legal cai em um domingo. Confira as datas e regras. Leia mais em https://www.contabeis.com.br/noticias/80406/13o-salario-empresas-podem-pagar-depoi",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Planejamento 2027: 5 análises essenciais para as empresas",
-      "link": "https://www.contabeis.com.br/noticias/81450/planejamento-2027-5-analises-essenciais-para-as-empresas/",
-      "data": "2026-12-22T17:00:01.000Z",
-      "categoria": "Empresarial",
-      "resumo": "Veja como avaliar finanças, custos, tributos, mercado e riscos para definir metas e preparar a empresa para 2027. Leia mais em https://www.contabeis.com.br/noticias/81450/planejamento-2027-5-analises-essenciais-para-as-e",
-      "fonte": "Notícias Contábeis"
-    },
-    {
-      "titulo": "Férias coletivas: regras, prazos e pagamento previstos na CLT",
-      "link": "https://www.contabeis.com.br/noticias/81301/ferias-coletivas-regras-prazos-e-pagamento-previstos-na-clt/",
-      "data": "2026-12-22T15:00:02.000Z",
-      "categoria": "Trabalhista",
-      "resumo": "Entenda quem pode entrar em férias coletivas, os prazos de comunicação, como funciona o pagamento e quais regras a empresa deve cumprir. Leia mais em https://www.contabeis.com.br/noticias/81301/ferias-coletivas-regras-pr",
       "fonte": "Notícias Contábeis"
     }
   ]
